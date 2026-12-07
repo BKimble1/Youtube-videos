@@ -1,0 +1,589 @@
+{
+ "file": "FGW_SOMA_Pill_2160x3840.mp4",
+ "bytes": 31439314,
+ "width": 2160,
+ "height": 3840,
+ "codec": "h264",
+ "profile": "High",
+ "pix_fmt": "yuv420p",
+ "color_space": "bt709",
+ "color_primaries": "bt709",
+ "color_transfer": "bt709",
+ "fps": "30/1",
+ "frames_decoded": 836,
+ "duration_s": 27.883,
+ "audio": [
+  {
+   "codec": "aac",
+   "sr": "48000",
+   "ch": 2,
+   "bit_rate": "317371"
+  }
+ ],
+ "decode_errors": null,
+ "median_frame_change": 2.996,
+ "large_changes": [
+  {
+   "frame": 42,
+   "t": 1.4,
+   "mad": 20.02,
+   "planned": "S1 punch-in on STAB"
+  },
+  {
+   "frame": 43,
+   "t": 1.433,
+   "mad": 23.4,
+   "planned": "S1 punch-in on STAB"
+  },
+  {
+   "frame": 44,
+   "t": 1.467,
+   "mad": 27.37,
+   "planned": "S1 punch-in on STAB"
+  },
+  {
+   "frame": 45,
+   "t": 1.5,
+   "mad": 28.04,
+   "planned": "S1 punch-in on STAB"
+  },
+  {
+   "frame": 46,
+   "t": 1.533,
+   "mad": 22.17,
+   "planned": "S1 punch-in on STAB"
+  },
+  {
+   "frame": 63,
+   "t": 2.1,
+   "mad": 21.14,
+   "planned": "CAMERA MOVE S1 pull-back to the whole stomach"
+  },
+  {
+   "frame": 64,
+   "t": 2.133,
+   "mad": 23.93,
+   "planned": "CAMERA MOVE S1 pull-back to the whole stomach"
+  },
+  {
+   "frame": 65,
+   "t": 2.167,
+   "mad": 22.44,
+   "planned": "CAMERA MOVE S1 pull-back to the whole stomach"
+  },
+  {
+   "frame": 66,
+   "t": 2.2,
+   "mad": 21.99,
+   "planned": "CAMERA MOVE S1 pull-back to the whole stomach"
+  },
+  {
+   "frame": 67,
+   "t": 2.233,
+   "mad": 21.7,
+   "planned": "CAMERA MOVE S1 pull-back to the whole stomach"
+  },
+  {
+   "frame": 68,
+   "t": 2.267,
+   "mad": 19.91,
+   "planned": "CAMERA MOVE S1 pull-back to the whole stomach"
+  },
+  {
+   "frame": 69,
+   "t": 2.3,
+   "mad": 18.09,
+   "planned": "CAMERA MOVE S1 pull-back to the whole stomach"
+  },
+  {
+   "frame": 116,
+   "t": 3.867,
+   "mad": 155.53,
+   "planned": "CUT S1 -> S2 (bust)"
+  },
+  {
+   "frame": 136,
+   "t": 4.533,
+   "mad": 21.79,
+   "planned": "CAMERA MOVE S2 swallow, follow down, dive into the stomach"
+  },
+  {
+   "frame": 137,
+   "t": 4.567,
+   "mad": 26.65,
+   "planned": "CAMERA MOVE S2 swallow, follow down, dive into the stomach"
+  },
+  {
+   "frame": 138,
+   "t": 4.6,
+   "mad": 26.03,
+   "planned": "CAMERA MOVE S2 swallow, follow down, dive into the stomach"
+  },
+  {
+   "frame": 139,
+   "t": 4.633,
+   "mad": 24.09,
+   "planned": "CAMERA MOVE S2 swallow, follow down, dive into the stomach"
+  },
+  {
+   "frame": 140,
+   "t": 4.667,
+   "mad": 19.94,
+   "planned": "CAMERA MOVE S2 swallow, follow down, dive into the stomach"
+  },
+  {
+   "frame": 143,
+   "t": 4.767,
+   "mad": 20.5,
+   "planned": "CAMERA MOVE S2 swallow, follow down, dive into the stomach"
+  },
+  {
+   "frame": 144,
+   "t": 4.8,
+   "mad": 20.61,
+   "planned": "CAMERA MOVE S2 swallow, follow down, dive into the stomach"
+  },
+  {
+   "frame": 145,
+   "t": 4.833,
+   "mad": 25.9,
+   "planned": "CAMERA MOVE S2 swallow, follow down, dive into the stomach"
+  },
+  {
+   "frame": 146,
+   "t": 4.867,
+   "mad": 32.8,
+   "planned": "CAMERA MOVE S2 swallow, follow down, dive into the stomach"
+  },
+  {
+   "frame": 147,
+   "t": 4.9,
+   "mad": 35.93,
+   "planned": "CAMERA MOVE S2 swallow, follow down, dive into the stomach"
+  },
+  {
+   "frame": 148,
+   "t": 4.933,
+   "mad": 33.05,
+   "planned": "CAMERA MOVE S2 swallow, follow down, dive into the stomach"
+  },
+  {
+   "frame": 149,
+   "t": 4.967,
+   "mad": 30.6,
+   "planned": "CAMERA MOVE S2 swallow, follow down, dive into the stomach"
+  },
+  {
+   "frame": 150,
+   "t": 5.0,
+   "mad": 27.44,
+   "planned": "CAMERA MOVE S2 swallow, follow down, dive into the stomach"
+  },
+  {
+   "frame": 151,
+   "t": 5.033,
+   "mad": 22.81,
+   "planned": "CAMERA MOVE S2 swallow, follow down, dive into the stomach"
+  },
+  {
+   "frame": 158,
+   "t": 5.267,
+   "mad": 23.35,
+   "planned": "WINDOW WIPE S2: the anatomy window rim sweeps off frame during the dive"
+  },
+  {
+   "frame": 159,
+   "t": 5.3,
+   "mad": 32.42,
+   "planned": "WINDOW WIPE S2: the anatomy window rim sweeps off frame during the dive"
+  },
+  {
+   "frame": 160,
+   "t": 5.333,
+   "mad": 28.83,
+   "planned": "WINDOW WIPE S2: the anatomy window rim sweeps off frame during the dive"
+  },
+  {
+   "frame": 161,
+   "t": 5.367,
+   "mad": 26.73,
+   "planned": "WINDOW WIPE S2: the anatomy window rim sweeps off frame during the dive"
+  },
+  {
+   "frame": 162,
+   "t": 5.4,
+   "mad": 61.79,
+   "planned": "WINDOW WIPE S2: the anatomy window rim sweeps off frame during the dive"
+  },
+  {
+   "frame": 163,
+   "t": 5.433,
+   "mad": 32.77,
+   "planned": "WINDOW WIPE S2: the anatomy window rim sweeps off frame during the dive"
+  },
+  {
+   "frame": 164,
+   "t": 5.467,
+   "mad": 18.09,
+   "planned": "WINDOW WIPE S2: the anatomy window rim sweeps off frame during the dive"
+  },
+  {
+   "frame": 208,
+   "t": 6.933,
+   "mad": 108.46,
+   "planned": "MATCH CUT device -> tortoise"
+  },
+  {
+   "frame": 236,
+   "t": 7.867,
+   "mad": 106.41,
+   "planned": "MATCH CUT tortoise -> device"
+  },
+  {
+   "frame": 274,
+   "t": 9.133,
+   "mad": 19.16,
+   "planned": "CAMERA MOVE S4 push to the spring"
+  },
+  {
+   "frame": 275,
+   "t": 9.167,
+   "mad": 19.63,
+   "planned": "CAMERA MOVE S4 push to the spring"
+  },
+  {
+   "frame": 445,
+   "t": 14.833,
+   "mad": 18.54,
+   "planned": "S6 spring fires, whip down with the needle"
+  },
+  {
+   "frame": 446,
+   "t": 14.867,
+   "mad": 36.08,
+   "planned": "S6 spring fires, whip down with the needle"
+  },
+  {
+   "frame": 447,
+   "t": 14.9,
+   "mad": 56.11,
+   "planned": "S6 spring fires, whip down with the needle"
+  },
+  {
+   "frame": 448,
+   "t": 14.933,
+   "mad": 55.56,
+   "planned": "S6 spring fires, whip down with the needle"
+  },
+  {
+   "frame": 449,
+   "t": 14.967,
+   "mad": 47.62,
+   "planned": "S6 spring fires, whip down with the needle"
+  },
+  {
+   "frame": 450,
+   "t": 15.0,
+   "mad": 33.96,
+   "planned": "S6 spring fires, whip down with the needle"
+  },
+  {
+   "frame": 532,
+   "t": 17.733,
+   "mad": 20.04,
+   "planned": "CAMERA MOVE S7 push into extreme macro"
+  },
+  {
+   "frame": 533,
+   "t": 17.767,
+   "mad": 22.4,
+   "planned": "CAMERA MOVE S7 push into extreme macro"
+  },
+  {
+   "frame": 534,
+   "t": 17.8,
+   "mad": 24.68,
+   "planned": "CAMERA MOVE S7 push into extreme macro"
+  },
+  {
+   "frame": 535,
+   "t": 17.833,
+   "mad": 26.41,
+   "planned": "CAMERA MOVE S7 push into extreme macro"
+  },
+  {
+   "frame": 536,
+   "t": 17.867,
+   "mad": 27.98,
+   "planned": "CAMERA MOVE S7 push into extreme macro"
+  },
+  {
+   "frame": 537,
+   "t": 17.9,
+   "mad": 27.03,
+   "planned": "CAMERA MOVE S7 push into extreme macro"
+  },
+  {
+   "frame": 538,
+   "t": 17.933,
+   "mad": 26.68,
+   "planned": "CAMERA MOVE S7 push into extreme macro"
+  },
+  {
+   "frame": 539,
+   "t": 17.967,
+   "mad": 26.18,
+   "planned": "CAMERA MOVE S7 push into extreme macro"
+  },
+  {
+   "frame": 540,
+   "t": 18.0,
+   "mad": 21.59,
+   "planned": "CAMERA MOVE S7 push into extreme macro"
+  },
+  {
+   "frame": 601,
+   "t": 20.033,
+   "mad": 80.77,
+   "planned": "CUT -> S8 pigs"
+  },
+  {
+   "frame": 688,
+   "t": 22.933,
+   "mad": 55.22,
+   "planned": "CUT -> S9 payoff"
+  },
+  {
+   "frame": 773,
+   "t": 25.767,
+   "mad": 20.18,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 774,
+   "t": 25.8,
+   "mad": 24.39,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 775,
+   "t": 25.833,
+   "mad": 27.76,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 776,
+   "t": 25.867,
+   "mad": 28.59,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 777,
+   "t": 25.9,
+   "mad": 27.39,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 778,
+   "t": 25.933,
+   "mad": 25.47,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 779,
+   "t": 25.967,
+   "mad": 21.84,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 785,
+   "t": 26.167,
+   "mad": 18.04,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 786,
+   "t": 26.2,
+   "mad": 23.14,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 787,
+   "t": 26.233,
+   "mad": 25.26,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 788,
+   "t": 26.267,
+   "mad": 27.65,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 789,
+   "t": 26.3,
+   "mad": 27.75,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 790,
+   "t": 26.333,
+   "mad": 26.11,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 791,
+   "t": 26.367,
+   "mad": 24.09,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 792,
+   "t": 26.4,
+   "mad": 21.5,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 793,
+   "t": 26.433,
+   "mad": 18.13,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 803,
+   "t": 26.767,
+   "mad": 18.55,
+   "planned": "CAMERA MOVE S9 to the mouth, follow down, dive into the stomach"
+  },
+  {
+   "frame": 804,
+   "t": 26.8,
+   "mad": 21.46,
+   "planned": "WINDOW WIPE S9: the anatomy window rim sweeps off frame during the dive"
+  },
+  {
+   "frame": 805,
+   "t": 26.833,
+   "mad": 23.53,
+   "planned": "WINDOW WIPE S9: the anatomy window rim sweeps off frame during the dive"
+  },
+  {
+   "frame": 806,
+   "t": 26.867,
+   "mad": 23.45,
+   "planned": "WINDOW WIPE S9: the anatomy window rim sweeps off frame during the dive"
+  },
+  {
+   "frame": 808,
+   "t": 26.933,
+   "mad": 19.26,
+   "planned": "WINDOW WIPE S9: the anatomy window rim sweeps off frame during the dive"
+  },
+  {
+   "frame": 809,
+   "t": 26.967,
+   "mad": 32.73,
+   "planned": "WINDOW WIPE S9: the anatomy window rim sweeps off frame during the dive"
+  },
+  {
+   "frame": 810,
+   "t": 27.0,
+   "mad": 48.0,
+   "planned": "WINDOW WIPE S9: the anatomy window rim sweeps off frame during the dive"
+  },
+  {
+   "frame": 811,
+   "t": 27.033,
+   "mad": 23.92,
+   "planned": "WINDOW WIPE S9: the anatomy window rim sweeps off frame during the dive"
+  }
+ ],
+ "unplanned_large_changes": 0,
+ "spikes": [
+  {
+   "frame": 5,
+   "t": 0.167,
+   "mad": 10.08,
+   "neighbour_median": 2.12,
+   "planned": "S1 hook: needle fires, camera jolt"
+  },
+  {
+   "frame": 116,
+   "t": 3.867,
+   "mad": 155.53,
+   "neighbour_median": 0.19,
+   "planned": "CUT S1 -> S2 (bust)"
+  },
+  {
+   "frame": 208,
+   "t": 6.933,
+   "mad": 108.46,
+   "neighbour_median": 1.84,
+   "planned": "MATCH CUT device -> tortoise"
+  },
+  {
+   "frame": 236,
+   "t": 7.867,
+   "mad": 106.41,
+   "neighbour_median": 3.6,
+   "planned": "MATCH CUT tortoise -> device"
+  },
+  {
+   "frame": 601,
+   "t": 20.033,
+   "mad": 80.77,
+   "neighbour_median": 0.81,
+   "planned": "CUT -> S8 pigs"
+  },
+  {
+   "frame": 688,
+   "t": 22.933,
+   "mad": 55.22,
+   "neighbour_median": 0.32,
+   "planned": "CUT -> S9 payoff"
+  },
+  {
+   "frame": 810,
+   "t": 27.0,
+   "mad": 48.0,
+   "neighbour_median": 17.64,
+   "planned": "WINDOW WIPE S9: the anatomy window rim sweeps off frame during the dive"
+  }
+ ],
+ "unplanned_spikes": 0,
+ "longest_static_run_frames": 5,
+ "loop_seam_mad": 1.81,
+ "loop_seam_vs_p95_neighbour": 0.07,
+ "cropdetect": [
+  "2160:3840:0:0"
+ ],
+ "integrated_lufs": -14.0,
+ "true_peak_dbfs": -1.6,
+ "phone_band_integrated_lufs": -16.0,
+ "phone_band_loudest_100ms": [
+  [
+   24.6,
+   -8.9
+  ],
+  [
+   4.4,
+   -9.6
+  ],
+  [
+   14.7,
+   -10.5
+  ],
+  [
+   1.6,
+   -10.6
+  ],
+  [
+   10.0,
+   -10.7
+  ],
+  [
+   6.4,
+   -10.7
+  ]
+ ]
+}
