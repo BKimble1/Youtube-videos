@@ -51,7 +51,8 @@ export type WorldProps = {
 export const World: React.FC<WorldProps> = ({t, cam, expr, blink = 0, gulp = 0, hand, win, squeeze, dev, devProps, patch, organExtra, organUnder, charExtra}) => {
   // window must cover the screen once the camera is deep inside
   const need = win ? Math.hypot(1080, 1920) / 2 / cam.z + Math.hypot(cam.x - win.x, cam.y - win.y) + 20 : 0;
-  const w = win ? {x: win.x, y: win.y, r: Math.max(win.r, win.r > 0 && cam.z > 1.6 ? need : 0)} : undefined;
+  // the window opens out smoothly to cover the frame as the camera dives in (fully by z = 3, well before the bust is dropped at z = 6)
+  const w = win ? {x: win.x, y: win.y, r: win.r > 0 ? win.r + Math.max(0, need - win.r) * ss(cam.z, 1.25, 3.0) : 0} : undefined;
   const showBust = cam.z < 6;
   const organG = (
     <g transform={`translate(${ORGAN_AT.x} ${ORGAN_AT.y}) scale(${ORGAN_K})`}>

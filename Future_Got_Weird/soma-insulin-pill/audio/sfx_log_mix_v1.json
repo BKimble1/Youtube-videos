@@ -1,0 +1,380 @@
+[
+ {
+  "t": 1.24,
+  "sfx": "punch-in whoosh (STAB)",
+  "level_db": -24,
+  "bus": "tex",
+  "dur": 0.28
+ },
+ {
+  "t": 1.86,
+  "sfx": "pull-back whoosh to the whole stomach",
+  "level_db": -23,
+  "bus": "tex",
+  "dur": 1.2
+ },
+ {
+  "t": 2.94,
+  "sfx": "low bloom on \"stomach\"",
+  "level_db": -24,
+  "bus": "accent",
+  "dur": 1.0
+ },
+ {
+  "t": 4.0,
+  "sfx": "hand brings the capsule up",
+  "level_db": -32,
+  "bus": "tex",
+  "dur": 0.45
+ },
+ {
+  "t": 4.42,
+  "sfx": "capsule taps the lip",
+  "level_db": -30,
+  "bus": "dot",
+  "dur": 0.05
+ },
+ {
+  "t": 4.49,
+  "sfx": "gulp",
+  "level_db": -20,
+  "bus": "dot",
+  "dur": 0.45
+ },
+ {
+  "t": 4.59,
+  "sfx": "down the oesophagus (peristaltic squeeze)",
+  "level_db": -26,
+  "bus": "tex",
+  "dur": 0.59
+ },
+ {
+  "t": 5.15,
+  "sfx": "drop into the stomach",
+  "level_db": -27,
+  "bus": "tex",
+  "dur": 0.35
+ },
+ {
+  "t": 5.48,
+  "sfx": "lands on its side",
+  "level_db": -15,
+  "bus": "dot",
+  "dur": 0.3
+ },
+ {
+  "t": 5.63,
+  "sfx": "rocking",
+  "level_db": -24,
+  "bus": "dot",
+  "dur": 0.62
+ },
+ {
+  "t": 6.1,
+  "sfx": "starts to roll",
+  "level_db": -27,
+  "bus": "tex",
+  "dur": 0.88
+ },
+ {
+  "t": 6.95,
+  "sfx": "leg scrabble on sand",
+  "level_db": -31,
+  "bus": "tex",
+  "dur": 0.9
+ },
+ {
+  "t": 7.11,
+  "sfx": "tortoise rocks back",
+  "level_db": -24,
+  "bus": "dot",
+  "dur": 0.25
+ },
+ {
+  "t": 7.32,
+  "sfx": "tortoise rocks (sand scrape)",
+  "level_db": -24,
+  "bus": "dot",
+  "dur": 0.25
+ },
+ {
+  "t": 7.55,
+  "sfx": "tortoise rocks again",
+  "level_db": -24,
+  "bus": "dot",
+  "dur": 0.25
+ },
+ {
+  "t": 7.86,
+  "sfx": "roll completes",
+  "level_db": -25,
+  "bus": "tex",
+  "dur": 0.43
+ },
+ {
+  "t": 8.187,
+  "sfx": "settles upright on its base",
+  "level_db": -16,
+  "bus": "dot",
+  "dur": 0.3
+ },
+ {
+  "t": 8.3,
+  "sfx": "section view wipes in",
+  "level_db": -25,
+  "bus": "tex",
+  "dur": 0.55
+ },
+ {
+  "t": 8.88,
+  "sfx": "section reveal glint",
+  "level_db": -29,
+  "bus": "dot",
+  "dur": 0.25
+ },
+ {
+  "t": 9.29,
+  "sfx": "the spring: a tiny tense ping",
+  "level_db": -25,
+  "bus": "dot",
+  "dur": 0.35
+ },
+ {
+  "t": 9.3,
+  "sfx": "label: SPRING",
+  "level_db": -29,
+  "bus": "dot",
+  "dur": 0.07
+ },
+ {
+  "t": 9.95,
+  "sfx": "label: NEEDLE",
+  "level_db": -30,
+  "bus": "dot",
+  "dur": 0.07
+ },
+ {
+  "t": 10.84,
+  "sfx": "sugar glow",
+  "level_db": -30,
+  "bus": "dot",
+  "dur": 0.7
+ },
+ {
+  "t": 10.9,
+  "sfx": "label: SUGAR",
+  "level_db": -29,
+  "bus": "dot",
+  "dur": 0.07
+ },
+ {
+  "t": 11.7,
+  "sfx": "moisture seeps in through the exit hole",
+  "level_db": -24,
+  "bus": "tex",
+  "dur": 0.95
+ },
+ {
+  "t": 11.75,
+  "sfx": "time-lapse clock (fast)",
+  "level_db": -33,
+  "bus": "dot",
+  "dur": 2.65
+ },
+ {
+  "t": 12.55,
+  "sfx": "sugar dissolving (fizz)",
+  "level_db": -25,
+  "bus": "tex",
+  "dur": 2.25
+ },
+ {
+  "t": 13.0,
+  "sfx": "tension riser to the release",
+  "level_db": -26,
+  "bus": "tex",
+  "dur": 1.8
+ },
+ {
+  "t": 13.4,
+  "sfx": "spring strains (creak)",
+  "level_db": -32,
+  "bus": "dot",
+  "dur": 0.1
+ },
+ {
+  "t": 13.73,
+  "sfx": "spring strains (creak)",
+  "level_db": -31,
+  "bus": "dot",
+  "dur": 0.1
+ },
+ {
+  "t": 14.06,
+  "sfx": "spring strains (creak)",
+  "level_db": -30,
+  "bus": "dot",
+  "dur": 0.1
+ },
+ {
+  "t": 14.39,
+  "sfx": "spring strains (creak)",
+  "level_db": -29,
+  "bus": "dot",
+  "dur": 0.1
+ },
+ {
+  "t": 14.77,
+  "sfx": "last of the sugar cracks",
+  "level_db": -22,
+  "bus": "dot",
+  "dur": 0.25
+ },
+ {
+  "t": 14.8,
+  "sfx": "SPRING FIRES: snap, twang, needle into the lining",
+  "level_db": -6,
+  "bus": "accent",
+  "dur": 0.9
+ },
+ {
+  "t": 14.82,
+  "sfx": "camera whip down with the needle",
+  "level_db": -20,
+  "bus": "tex",
+  "dur": 0.3
+ },
+ {
+  "t": 16.4,
+  "sfx": "lining highlight",
+  "level_db": -30,
+  "bus": "dot",
+  "dur": 0.8
+ },
+ {
+  "t": 17.45,
+  "sfx": "push into extreme macro",
+  "level_db": -26,
+  "bus": "tex",
+  "dur": 0.9
+ },
+ {
+  "t": 19.02,
+  "sfx": "INSULIN reveal (crystalline)",
+  "level_db": -19,
+  "bus": "accent",
+  "dur": 1.2
+ },
+ {
+  "t": 19.35,
+  "sfx": "tip dissolving into the tissue",
+  "level_db": -30,
+  "bus": "tex",
+  "dur": 0.75
+ },
+ {
+  "t": 19.91,
+  "sfx": "cut to the lab",
+  "level_db": -26,
+  "bus": "tex",
+  "dur": 0.35
+ },
+ {
+  "t": 20.2,
+  "sfx": "study chip",
+  "level_db": -28,
+  "bus": "dot",
+  "dur": 0.07
+ },
+ {
+  "t": 20.38,
+  "sfx": "x-ray window opens",
+  "level_db": -29,
+  "bus": "tex",
+  "dur": 0.4
+ },
+ {
+  "t": 20.65,
+  "sfx": "monitor beep",
+  "level_db": -32,
+  "bus": "dot",
+  "dur": 0.36
+ },
+ {
+  "t": 22.265,
+  "sfx": "pig grunt (happy)",
+  "level_db": -22,
+  "bus": "dot",
+  "dur": 0.5
+ },
+ {
+  "t": 23.4,
+  "sfx": "syringe comes up",
+  "level_db": -27,
+  "bus": "tex",
+  "dur": 0.4
+ },
+ {
+  "t": 24.42,
+  "sfx": "syringe needle glint",
+  "level_db": -26,
+  "bus": "dot",
+  "dur": 0.6
+ },
+ {
+  "t": 24.54,
+  "sfx": "wince sting (descending)",
+  "level_db": -28,
+  "bus": "dot",
+  "dur": 0.4
+ },
+ {
+  "t": 24.95,
+  "sfx": "syringe away / capsule in",
+  "level_db": -28,
+  "bus": "tex",
+  "dur": 0.4
+ },
+ {
+  "t": 25.65,
+  "sfx": "capsule taps the lip",
+  "level_db": -30,
+  "bus": "dot",
+  "dur": 0.05
+ },
+ {
+  "t": 25.72,
+  "sfx": "gulp",
+  "level_db": -20,
+  "bus": "dot",
+  "dur": 0.45
+ },
+ {
+  "t": 25.79,
+  "sfx": "down the oesophagus",
+  "level_db": -27,
+  "bus": "tex",
+  "dur": 0.76
+ },
+ {
+  "t": 25.95,
+  "sfx": "final dive into the stomach",
+  "level_db": -20,
+  "bus": "tex",
+  "dur": 1.77
+ },
+ {
+  "t": 27.12,
+  "sfx": "lands upright (loops into the firing)",
+  "level_db": -17,
+  "bus": "dot",
+  "dur": 0.3
+ },
+ {
+  "t": 27.807,
+  "sfx": "hook: needle fires into the lining",
+  "level_db": -10,
+  "bus": "accent",
+  "dur": 0.9
+ }
+]

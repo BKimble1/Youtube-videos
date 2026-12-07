@@ -154,11 +154,11 @@ export const MechanismShot: React.FC<{t: number}> = ({t}) => {
       }
       screen={
         <g>
-          <Pointer from={{x: 820, y: pSpring.y - 70}} to={{x: pSpring.x + 40, y: pSpring.y}} a={aSpring} text="SPRING" />
+          <Pointer from={{x: 740, y: pSpring.y - 90}} to={{x: pSpring.x + 40, y: pSpring.y}} a={aSpring} text="SPRING" />
           <Pointer from={{x: 250, y: pNeedle.y + 120}} to={{x: pNeedle.x - 12, y: pNeedle.y}} a={aNeedle} text="NEEDLE" />
           <Pointer from={{x: 250, y: pSugar.y - 120}} to={{x: pSugar.x - 30, y: pSugar.y}} a={aSugar} text="SUGAR" />
-          <Pointer from={{x: 790, y: pLining.y + 260}} to={{x: pLining.x, y: pLining.y}} a={aLining} text="STOMACH LINING" />
-          <Pointer from={{x: 790, y: pTip.y + 330}} to={{x: pTip.x + 60, y: pTip.y}} a={aIns} text="INSULIN" />
+          <Pointer from={{x: 640, y: pLining.y + 260}} to={{x: pLining.x, y: pLining.y}} a={aLining} text="STOMACH LINING" />
+          <Pointer from={{x: 690, y: pTip.y + 330}} to={{x: pTip.x + 60, y: pTip.y}} a={aIns} text="INSULIN" />
           <TimeLapse t={t} a={ss(t, 11.75, 11.95) * (1 - ss(t, 14.25, 14.45))} />
         </g>
       } />
