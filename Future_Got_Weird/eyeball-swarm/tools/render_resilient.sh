@@ -1,7 +1,8 @@
 #!/bin/bash
 # Resumable render: the composition as a JPEG frame sequence (quality 95, the same frames Remotion encodes itself), in
 # chunks that survive an interruption (a chunk whose frames all exist is skipped), then one x264 encode with the
-# channel settings (CRF 16, slow, yuv420p, BT.709) and the mix as AAC 320 kb/s.
+# channel settings (CRF 16, slow, yuv420p, BT.709) and the mix as AAC 320 kb/s (padded by the <1 ms the mix is
+# shorter than the last frame, so no frame is dropped).
 # usage: [COMP=EyeballSwarm] tools/render_resilient.sh <mix_name> <out.mp4> [frames_dir]
 set -euo pipefail
 MIX=${1:?mix name, e.g. mix_v1}
@@ -37,5 +38,5 @@ n=$(ls "$FR"/element-*.jpeg | wc -l)
 ffmpeg -v error -y -framerate 30 -i "$FR/element-%03d.jpeg" -i "$EP/source/public/audio/$MIX.wav" \
   -map 0:v -map 1:a -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p \
   -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart \
-  -c:a aac -b:a 320k -ar 48000 -shortest "$OUT"
+  -c:a aac -b:a 320k -ar 48000 -af apad -t "$(python3 -c "print($TOTAL/30)")" "$OUT"
 echo "encoded -> $OUT"

@@ -85,7 +85,7 @@ Sources (used as references for original artwork; no figures or footage were cop
 
 ## QA
 
-See `qa/QA_V1.md` (filled in after the render).
+See `qa/QA_V1.md`: every final check in the brief, with evidence in `qa/v1/`.
 
 ## Rebuild
 
