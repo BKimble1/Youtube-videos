@@ -5,12 +5,11 @@ import * as fs from 'fs';
 import {basis, proj} from '../source/src/core/three';
 import {DUR, word} from '../source/src/lib';
 import {CUT2, CUT3, CUT4, FIELD2, FIELD4, PER, TICKS, T_COMPRESS, T_LAND, T_COAT, heroPhi, heroX} from '../source/src/shots';
-import {T_PULL, T_WIDE_A, T_DIVE, T_DIVE_END} from '../source/src/scenes/opening';
+import {T_PB, T_DIVE, T_RES, T_EACH, T_CS} from '../source/src/scenes/opening';
 import {PASS_IN, PASS_OUT} from '../source/src/scenes/closePass';
 import {ANT_T} from '../source/src/scenes/pitcher';
 import {camB, FORK_J, SWARM_ARRIVALS} from '../source/src/scenes/compare';
 import {tipPt} from '../source/src/gel/helix';
-import {HUD_OUT} from '../source/src/scenes/hud';
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 // when the coated tip reaches and clears the fork on screen (the smooth sweep peaks there)
@@ -24,15 +23,15 @@ for (let t = CUT4; t < CUT4 + 4; t += 1 / 120) {
 const footfalls: number[] = [];
 for (let k = 0; ; k++) {
   const t = ANT_T.walk0 + (k * ANT_T.per) / 2;
-  if (t > ANT_T.ins - 0.08) break;
-  if (t > 16.0) footfalls.push(r3(t));
+  if (t > ANT_T.stop - 0.08) break;
+  if (t > CUT3 + 2.15) footfalls.push(r3(t));
 }
 const cues = {
   DUR, CUT2, CUT3, CUT4, FIELD2, FIELD4, PER, ticks: TICKS.map(([t, a]) => [r3(t), a]),
-  open: {pull: T_PULL, wide: T_WIDE_A, dive: T_DIVE, dive_end: T_DIVE_END, pass_in: PASS_IN, pass_out: PASS_OUT},
+  open: {wide: T_PB, dive: T_DIVE, resolved: T_RES, close: T_EACH, corkscrew: T_CS, pass_in: PASS_IN, pass_out: PASS_OUT},
   coated: {coat: T_COAT, reach: r3(reach), clear: r3(clear)},
   ant: {...ANT_T, footfalls},
-  journey: {compress: T_COMPRESS, land: T_LAND, retina: word('retina').start, arrivals: SWARM_ARRIVALS.map(r3), hud_out: HUD_OUT},
+  journey: {compress: T_COMPRESS, land: T_LAND, retina: word('retina').start, arrivals: SWARM_ARRIVALS.map(r3)},
 };
 fs.writeFileSync(process.argv[2], JSON.stringify(cues, null, 1));
 console.log('cues ->', process.argv[2], JSON.stringify(cues.coated), footfalls.length, 'footfalls');

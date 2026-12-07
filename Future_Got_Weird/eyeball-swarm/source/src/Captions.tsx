@@ -1,14 +1,13 @@
 // Captions: the channel treatment (Nunito Black, white with a dark stroke, key words in yellow capitals), phrase by
 // phrase, in screen space (never inside a camera transform), inside the Shorts safe area (x 110..870).
-// Zones switch only on hard cuts: LOW in shot 1 (the tip and the incoming pipette fill the upper frame; the eye and its
-// dish sit above y 1500 at the wide); TOP from the comparison on (clear of the helix, its tip and the Y-fork, the ant's
-// feet on the rim, and the retina patch). tools/keepout.ts checks every frame.
+// One place for the whole film: centred on y 300, the band the Shorts player leaves clear (its top bar ends near y 200;
+// the title, channel row and action buttons start below y 1400). Every shot keeps its subject below the captions;
+// tools/keepout.ts checks every frame.
 import React from 'react';
 import {Caption, CAPTIONS, clamp} from './lib';
-import {CUT2} from './shots';
 
-export const CAP_LOW = 1585, CAP_TOP = 300;
-export const capY = (show: number): number => (show + 0.05 < CUT2 ? CAP_LOW : CAP_TOP);
+export const CAP_TOP = 300;
+export const capY = (_show: number): number => CAP_TOP;
 const hideOf = (k: number) => {
   const c = CAPTIONS[k];
   if (k === CAPTIONS.length - 1) return c.hide;

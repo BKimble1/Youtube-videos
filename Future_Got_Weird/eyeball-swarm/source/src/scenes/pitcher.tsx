@@ -30,31 +30,40 @@ const arcPts = (cx: number, cy: number, rx: number, ry: number, a0: number, a1: 
   });
 const polyD = (p: [number, number][], close = false) => 'M' + p.map(([x, y]) => `${f1(x)},${f1(y)}`).join('L') + (close ? 'Z' : '');
 
-// ------------------------------------------------------------------ timing
-const T_INS = word('insects').start; // 16.44: front feet planted
-const T_REAR = word('slip').start; // 16.86: rear feet take one more step
-const T_SLIP = T_REAR + 0.14; // front feet go
-const T_SLIDE = T_REAR + 0.34; // over the edge, on "right off"
-const T_GONE = word('off').end + 0.05;
+// ------------------------------------------------------------------ timing (all from the narration)
+const T_PLANT = word('plant').start; // the whole plant is in view
+const T_PUSH0 = word('bugs').start - 0.05; // the push in onto the ant begins
+const T_PUSH1 = word('insects').start + 0.1; // ... and lands on the rim
+const T_STOP = word('slip').start - 0.06; // its front feet step onto the wet slope
+const T_SLIP = word('slip').start + 0.05; // they lose their grip: it scrabbles
+const T_SLIDE = word('right').start + 0.04; // it slides down the slope
+const T_EDGE = word('off').end; // over the inner edge: it falls into the pitcher
+const T_INS = T_STOP;
+const T_REAR = T_SLIP;
+const T_GONE = T_EDGE + 0.05;
 export const AX = 66; // where the ant stops on the back crest
 const GV = 0.42; // the glint's place on the slope
 export const GLINT = {x: AX + 9, y: slopeY(AX + 9, GV)};
 const Z_END = 30; // final framing: the glint streak lies at y ~915, x ~200..650 (the coated helix's highlight at the cut)
+// the wide never holds still: it keeps creeping in toward the ant before the push proper
+const Z_W = 1.14, CX_W = 10, CY_W = 306;
 
 // ------------------------------------------------------------------ camera
+const ZK = (t: number) => keyS(t, [[CUT3, Math.log(5)], [CUT3 + 0.55, Math.log(3.9)], [T_PLANT + 0.3, Math.log(0.95)], [T_PUSH0, Math.log(Z_W)], [T_PUSH1, Math.log(12.5)], [T_SLIDE, Math.log(13.5)], [T_EDGE, Math.log(15)], [CUT4, Math.log(Z_END)]]);
 export const camP = (t: number) => {
-  const zl = keyS(t, [[CUT3, Math.log(5)], [14.45, Math.log(4.2)], [15.4, Math.log(0.95)], [15.9, Math.log(1.0)], [16.4, Math.log(12.5)], [17.25, Math.log(13.5)], [17.8, Math.log(15)], [CUT4, Math.log(Z_END)]]);
+  const zl = ZK(t);
   const z = Math.exp(zl);
   const endC = {x: GLINT.x - (425 - 540) / Z_END, y: GLINT.y - (915 - 960) / Z_END};
-  const cx = keyS(t, [[CUT3, -115], [14.45, -95], [15.4, 0], [15.9, 0], [16.4, AX + 2], [17.25, AX + 5], [17.8, AX + 8], [CUT4, endC.x]]);
-  const cy = keyS(t, [[CUT3, -80], [14.45, -78], [15.4, 330], [15.9, 320], [16.4, crestY(AX) - 13], [17.25, crestY(AX) - 6], [17.8, slopeY(AX + 8, 0.4)], [CUT4, endC.y]]);
+  const cx = keyS(t, [[CUT3, -115], [CUT3 + 0.55, -100], [T_PLANT + 0.3, 0], [T_PUSH0, CX_W], [T_PUSH1, AX + 2], [T_SLIDE, AX + 5], [T_EDGE, AX + 8], [CUT4, endC.x]]);
+  const cy = keyS(t, [[CUT3, -80], [CUT3 + 0.55, -78], [T_PLANT + 0.3, 330], [T_PUSH0, CY_W], [T_PUSH1, crestY(AX) - 13], [T_SLIDE, crestY(AX) - 6], [T_EDGE, slopeY(AX + 8, 0.42)], [CUT4, endC.y]]);
   // the push-in onto the ant zooms about the ant itself: its screen position moves smoothly from the wide to the close
   // framing (centre and zoom interpolated separately would swing it up through the caption zone)
-  if (t > 15.9 && t < 16.4) {
-    const A = {x: AX, y: crestY(AX) - 8};
-    const u = (zl - Math.log(1.0)) / (Math.log(12.5) - Math.log(1.0));
-    const Sw = {x: 540 + (A.x - 0) * 1.0, y: 960 + (A.y - 320) * 1.0};
-    const Sc = {x: 540 + (A.x - (AX + 2)) * 12.5, y: 960 + (A.y - (crestY(AX) - 13)) * 12.5};
+  if (t > T_PUSH0 && t < T_PUSH1) {
+    const A = {x: antState(t).o[0], y: crestY(AX) - 8};
+    const Ae = {x: antState(T_PUSH1).o[0], y: crestY(AX) - 8};
+    const u = (zl - Math.log(Z_W)) / (Math.log(12.5) - Math.log(Z_W));
+    const Sw = {x: 540 + (A.x - CX_W) * Z_W, y: 960 + (A.y - CY_W) * Z_W};
+    const Sc = {x: 540 + (Ae.x - (AX + 2)) * 12.5, y: 960 + (Ae.y - (crestY(AX) - 13)) * 12.5};
     const S = {x: lerp(Sw.x, Sc.x, u), y: lerp(Sw.y, Sc.y, u)};
     return {cx: A.x - (S.x - 540) / z, cy: A.y - (S.y - 960) / z, z};
   }
@@ -72,10 +81,17 @@ const LEGS: Leg[] = [
   {hip: [0.2, -8.4], foot: -7, far: true, grp: 1},
 ];
 const isFront = (i: number) => i % 3 === 0, isMid = (i: number) => i % 3 === 1, isRear = (i: number) => i % 3 === 2;
-const T_WALK0 = 15.3, X_WALK0 = AX - 46, PER = 0.19;
+const T_WALK0 = CUT3 + 0.15, X_WALK0 = AX - 48, PER = 0.25;
 /** the ant's beats, for the sound (tools/export_cues.ts): gait footfalls land every PER/2 from T_WALK0 */
-export const ANT_T = {walk0: T_WALK0, per: PER, ins: T_INS, rear: T_REAR, slip: T_SLIP, slide: T_SLIDE, gone: T_GONE};
-const walkX = (t: number) => lerp(X_WALK0, AX, ss(t, T_WALK0 - 0.9, T_INS));
+export const ANT_T = {walk0: T_WALK0, per: PER, ins: T_INS, rear: T_REAR, slip: T_SLIP, slide: T_SLIDE, gone: T_GONE, stop: T_STOP, edge: T_EDGE};
+/** walking along the back crest at a steady pace, slowing only for its last step onto the slope */
+const walkX = (t: number) => {
+  const T = T_STOP - T_WALK0;
+  const x = clamp((t - T_WALK0) / T, 0, 1);
+  // constant speed (it is already walking as the shot opens, off to the right of the close-up), eased only over the last 30%
+  const e = x < 0.7 ? x : 0.7 + 0.3 * (1 - (1 - (x - 0.7) / 0.3) ** 2);
+  return lerp(X_WALK0, AX, e / 1.0) ;
+};
 const rot = (p: [number, number], a: number): [number, number] => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];
 const ik = (H: [number, number], F: [number, number], l1: number, l2: number, sgn: number): [number, number] => {
   const dx = F[0] - H[0], dy = F[1] - H[1];
@@ -88,13 +104,14 @@ const ik = (H: [number, number], F: [number, number], l1: number, l2: number, sg
   if (ky > H[1] + uy * a) { kx = H[0] + ux * a + uy * h * sgn; ky = H[1] + uy * a - ux * h * sgn; }
   return [kx, ky];
 };
-type AntState = {o: [number, number]; r: number; s: number; op: number; feet: [number, number][]; ant: number; dark: number};
+const G = 520; // fall acceleration, world units / s^2
+type AntState = {o: [number, number]; r: number; s: number; op: number; feet: [number, number][]; ant: number; dark: number; falling: boolean};
 export const antState = (t: number): AntState => {
-  // walking: an alternating tripod gait along the back crest
   const bx = walkX(t);
+  // walking: an alternating tripod gait along the back crest (the feet stay planted while the body moves over them)
   const feet: [number, number][] = LEGS.map((L, i) => {
     const neutral = bx + L.foot;
-    if (t >= T_INS) return [neutral, 0];
+    if (t >= T_STOP) return [neutral, 0];
     const u = (t - T_WALK0) / PER + L.grp * 0.5;
     const k = Math.floor(u), fr = u - k;
     const plantAt = (kk: number) => walkX(T_WALK0 + (kk - L.grp * 0.5 + 0.25) * PER) + L.foot;
@@ -105,47 +122,51 @@ export const antState = (t: number): AntState => {
       x = lerp(plantAt(k), plantAt(k + 1), ss(w, 0, 1));
       lift = Math.sin(Math.PI * w) * 3.2;
     }
-    // settle into the stance as it stops
-    const settle = ss(t, T_INS - 0.14, T_INS);
+    const settle = ss(t, T_STOP - 0.12, T_STOP);
     return [lerp(x, neutral, settle), -lift * (1 - settle)];
   });
-  let o: [number, number] = [bx, 0];
-  let r = 0, s = 1, op = 1, dark = 0;
-  // one more step with the rear feet; the body shifts forward onto the wet slope
-  const rear = ss(t, T_REAR, T_REAR + 0.19);
-  const shift = 2.2 * ss(t, T_REAR + 0.03, T_REAR + 0.2);
-  o = [o[0] + shift, 0];
-  LEGS.forEach((L, i) => {
-    if (isRear(i)) { feet[i] = [feet[i][0] + 5.5 * rear, feet[i][1] - 3.4 * Math.sin(Math.PI * rear)]; }
-  });
-  // the front feet slip out from under it: down the slope, forward
-  const slip = ss(t, T_SLIP, T_SLIP + 0.25);
-  const slideU = ss(t, T_SLIDE, T_GONE);
-  r = (24 * slip + 40 * slideU) * (Math.PI / 180);
-  // feet are kept as (x, v-on-slope) until converted below
-  const footV = LEGS.map((L, i) => (isFront(i) ? 0.24 * slip : isMid(i) ? 0.1 * slip : 0));
-  LEGS.forEach((L, i) => { if (isFront(i)) feet[i] = [feet[i][0] + 5 * slip, feet[i][1]]; if (isMid(i)) feet[i] = [feet[i][0] + 2 * slip, feet[i][1]]; });
-  // the slide: the whole ant goes down the slope and over the inner edge into the dark
-  const vBody = 0.14 * slip + 1.25 * slideU ** 1.4;
-  o = [o[0] + 3 * slip + 9 * slideU, 0];
-  s = 1 - 0.22 * ss(vBody, 0.85, 1.3);
-  op = 1 - ss(vBody, 0.92, 1.3);
-  dark = ss(vBody, 0.75, 1.2);
-  const oy = slopeY(o[0], vBody);
+  // the body rides a little up and down with each step
+  const bob = t < T_STOP ? 0.35 * Math.abs(Math.sin((Math.PI * (t - T_WALK0)) / (PER * 0.5))) : 0;
+  let r = 0, s = 1, dark = 0, falling = false;
+  // the struggle: the front feet go out from under it; every leg scrabbles for grip, fast, and finds none, while the
+  // body creeps down the slope and pitches head-down
+  const grip = ss(t, T_SLIP - 0.03, T_SLIP + 0.12);
+  const slideU = ss(t, T_SLIDE, T_EDGE);
+  const scr = grip * (1 - 0.4 * slideU);
+  const vBody = 0.2 * ss(t, T_SLIP, T_SLIDE) + 0.85 * slideU ** 1.5;
+  let ox = bx + 2 * grip + 8 * slideU;
+  r = (16 * grip + 4 * Math.sin((t - T_SLIP) * 21) * scr * (1 - slideU) + 30 * slideU) * (Math.PI / 180);
+  let oy = slopeY(ox, vBody) - bob;
+  if (t > T_EDGE) {
+    // over the inner edge: it drops into the pitcher, tumbling, darkening and growing smaller as it falls away
+    falling = true;
+    const dt = t - T_EDGE;
+    ox += 9 * dt;
+    oy = slopeY(bx + 2 + 8, 1.05) + 14 * dt + 0.5 * G * dt * dt;
+    r += (230 * dt + 160 * dt * dt) * (Math.PI / 180);
+    s = 1 - 0.25 * ss(dt, 0, 0.6);
+    dark = 0.25 + 0.6 * ss(dt, 0, 0.45);
+  } else {
+    dark = 0.25 * ss(vBody, 0.75, 1.05);
+  }
   const out: [number, number][] = feet.map(([x, y], i) => {
-    if (slideU > 0) {
-      // legs splay and scrabble once it is sliding
-      const L = LEGS[i];
-      const fl = Math.sin(t * 38 + i * 1.7) * 2.2 * slideU;
-      const local = rot([L.foot * 1.1 + fl, 1.5 - Math.abs(fl) * 0.4], r);
-      const wx = o[0] + local[0] * s, wy = oy + local[1] * s;
-      const v0 = footV[i];
-      const ground: [number, number] = [x, slopeY(x, v0) + y];
-      return [lerp(ground[0], wx, ss(slideU, 0, 0.35)), lerp(ground[1], wy, ss(slideU, 0, 0.35))];
+    const L = LEGS[i];
+    if (scr > 0 || falling) {
+      // legs in the body's frame, pedalling: each foot sweeps fore and aft and lifts, out of phase with its neighbours
+      const ph = (t - T_SLIP) * 2 * Math.PI * 9 + i * 2.1;
+      const sweep = 3.2 * Math.sin(ph), lift = 1.6 * Math.max(0, Math.cos(ph));
+      const splay = slideU * 1.2 + (falling ? 1.5 : 0);
+      const loc = rot([L.foot * (1 + 0.15 * splay) + sweep, 1.5 - lift - (falling ? 2.5 : 0)], r);
+      const wx = ox + loc[0] * s, wy = oy + loc[1] * s;
+      const ground: [number, number] = [x, slopeY(x, 0) + y];
+      const k = falling ? 1 : scr;
+      return [lerp(ground[0], wx, k), lerp(ground[1], wy, k)];
     }
-    return [x, slopeY(x, footV[i]) + y];
+    // planted: front feet already on the slope's wet top edge
+    const v0 = isFront(i) ? 0.06 * ss(t, T_STOP - 0.1, T_STOP) : 0;
+    return [x, slopeY(x, v0) + y];
   });
-  return {o: [o[0], oy], r, s, op, feet: out, ant: walkX(t), dark};
+  return {o: [ox, oy], r, s, op: 1, feet: out, ant: walkX(t), dark, falling};
 };
 
 const Ant: React.FC<{t: number}> = ({t}) => {
@@ -244,13 +265,14 @@ export const PitcherShot: React.FC<{t: number}> = ({t}) => {
   const shimmerX = GLINT.x - 9 + 18 * ss(t, CUT4 - 0.55, CUT4 - 0.05);
   // back slope ribs (facing us), front face ribs
   const ribs: React.ReactNode[] = [];
+  const backRibs: React.ReactNode[] = [];
   for (let i = 0; i < RIBS; i++) {
     const a = (i / RIBS) * 2 * Math.PI;
     const s = Math.sin(a), c = Math.cos(a);
     if (s < 0) {
       const p0 = [RX * c, RY * s], p1 = [IX * c, IC + IY * s];
-      ribs.push(<path key={i} d={`M${f1(p0[0])},${f1(p0[1])}L${f1(p1[0])},${f1(p1[1])}`} stroke={C.peristome[1]} strokeWidth={1.6} opacity={0.75} />);
-      ribs.push(<path key={'h' + i} d={`M${f1(p0[0] + 1.3)},${f1(p0[1])}L${f1(p1[0] + 1.1)},${f1(p1[1])}`} stroke={C.peristome[4]} strokeWidth={0.7} opacity={0.5} />);
+      backRibs.push(<path key={i} d={`M${f1(p0[0])},${f1(p0[1])}L${f1(p1[0])},${f1(p1[1])}`} stroke={C.peristome[1]} strokeWidth={1.6} opacity={0.75} />);
+      backRibs.push(<path key={'h' + i} d={`M${f1(p0[0] + 1.3)},${f1(p0[1])}L${f1(p1[0] + 1.1)},${f1(p1[1])}`} stroke={C.peristome[4]} strokeWidth={0.7} opacity={0.5} />);
     } else {
       const p0 = [RX * c, RY * s], p1 = [OX * c, OC + OY * s];
       ribs.push(<path key={i} d={`M${f1(p0[0])},${f1(p0[1])}L${f1(p1[0])},${f1(p1[1])}`} stroke={C.peristome[0]} strokeWidth={1.7} opacity={0.7} />);
@@ -261,6 +283,7 @@ export const PitcherShot: React.FC<{t: number}> = ({t}) => {
   const frontFace = polyD([...arcPts(0, 0, RX, RY, 0, Math.PI), ...arcPts(0, OC, OX, OY, Math.PI, 0)], true);
   const ripple = ss(t, T_INS - 0.02, T_INS + 0.4);
   const fFoot = antState(Math.max(t, T_INS)).feet[0];
+  const falling = antState(t).falling;
   return (
     <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
       <defs>
@@ -360,7 +383,10 @@ export const PitcherShot: React.FC<{t: number}> = ({t}) => {
         {/* the collar: crest, back slope (into the mouth, facing us), mouth, front face */}
         <path d={ellD(0, 0, RX, RY)} fill={C.peristome[3]} />
         <path d={backSlope} fill={`url(#${id('slope')})`} />
+        {backRibs}
         <path d={ellD(0, IC, IX, IY)} fill={`url(#${id('mouth')})`} />
+        {/* once it has gone over the inner edge it is inside the pitcher: the front of the collar passes in front of it */}
+        {falling && <Ant t={t} />}
         <path d={frontFace} fill={`url(#${id('face')})`} />
         {ribs}
         <path d={ellD(0, IC, IX, IY)} fill="none" stroke={C.peristome[0]} strokeWidth={2.2} />
@@ -370,7 +396,7 @@ export const PitcherShot: React.FC<{t: number}> = ({t}) => {
         <path d={polyD(arcPts(0, 3, (RX + IX) / 2, (RY + IY) / 2 - 2, Math.PI + 0.35, 2 * Math.PI - 0.35))} stroke={rgba('#FFE6DA', 0.22)} strokeWidth={2.2} fill="none" />
         {/* the front feet's touch on the film */}
         {ripple > 0 && ripple < 1 && <ellipse cx={fFoot[0]} cy={fFoot[1] + 0.3} rx={1 + 4 * ripple} ry={0.4 + 1.2 * ripple} fill="none" stroke="#FFFFFF" strokeWidth={0.35} opacity={0.7 * (1 - ripple)} />}
-        <Ant t={t} />
+        {!falling && <Ant t={t} />}
         {/* the streak it leaves, and the glint the camera pushes into */}
         {gl > 0 && <path d={polyD(glPts)} stroke="#FFF4EC" strokeWidth={px(30)} fill="none" strokeLinecap="round" opacity={0.2 * gl} />}
         {t > T_SLIDE && (

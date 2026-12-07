@@ -38,7 +38,10 @@ const X0 = HEAD_X, X1 = TIP_X - 0.05;
 /** centreline at s in [0, 1] (head -> tip), left-handed */
 export const centre = (p: Pose, s: number): V3 => {
   const th = -2 * Math.PI * HX.turns * s + p.phi;
-  return local(p, X0 + (X1 - X0) * s, HX.r * Math.cos(th), HX.r * Math.sin(th));
+  // the coil grows out of the head: its first few percent curve in toward the axis, so no part of the tube's start
+  // ever shows outside the head sphere from any angle
+  const rr = HX.r * (0.25 + 0.75 * Math.sin(Math.PI / 2 * clamp(s / 0.08)));
+  return local(p, X0 + (X1 - X0) * s, rr * Math.cos(th), rr * Math.sin(th));
 };
 /** the axis point at s */
 const axisPt = (p: Pose, s: number): V3 => local(p, X0 + (X1 - X0) * s, 0, 0);
@@ -129,8 +132,8 @@ export const helixItems = (B: Basis, L: Light, p: Pose, o: HelixOpts): Item[] =>
   }
 
   // the full tube
-  const nSeg = Math.round(HX.turns * (Lpx > 300 ? 40 : 24));
-  const K = Lpx > 300 ? 14 : 9;
+  const nSeg = Math.round(HX.turns * (Lpx > 700 ? 64 : Lpx > 300 ? 40 : 24));
+  const K = Lpx > 700 ? 20 : Lpx > 300 ? 14 : 9;
   const R = rings(p, nSeg, K);
   const inkW = clamp(Lpx / 260, 0.6, 1) * 2.2;
   const inkC = mix(INK, C.fog, fog * 0.7);
@@ -211,8 +214,8 @@ export const helixItems = (B: Basis, L: Light, p: Pose, o: HelixOpts): Item[] =>
   if (coated && coat > 0) {
     // the film's thin glassy rim around the whole body (it is a liquid layer): drawn behind, slightly wider
     const pts: V2[] = [];
-    for (let i = 0; i <= 40; i++) pts.push(proj(B, centre(p, (i / 40) * 0.94)));
-    out.push({z: zc + HX.r + 0.6, d: `M${pts.map(P2).join('L')}`, stroke: C.film, sw: 2 * HX.a * sc * 1.55, round: true, op: op * 0.16 * coat});
+    for (let i = 0; i <= 40; i++) pts.push(proj(B, centre(p, 0.06 + (i / 40) * 0.88)));
+    out.push({z: zc + HX.r + 0.6, d: `M${pts.map(P2).join('L')}`, stroke: C.film, sw: 2 * HX.a * sc * 1.32, round: true, op: op * 0.13 * coat});
     out.push({z: depthOf(B, hc) + 0.3, d: circleD(H, hr * 1.12), fill: C.film, op: op * 0.16 * coat});
   }
   return out;

@@ -55,7 +55,7 @@ export const genFibers = (s: FiberSpec): Fiber[] => {
   return out;
 };
 
-export type FiberDraw = {op?: number; minPx?: number; near?: number; col?: string; hiCol?: string; bg?: string; dim?: number};
+export type FiberDraw = {hiGlow?: boolean; op?: number; minPx?: number; near?: number; col?: string; hiCol?: string; bg?: string; dim?: number};
 
 /** fibre segments as items: width by perspective, colour and opacity by depth fog; culled off screen */
 export const fiberItems = (B: Basis, L: Light, F: Fiber[], o: FiberDraw = {}): Item[] => {
@@ -69,11 +69,11 @@ export const fiberItems = (B: Basis, L: Light, F: Fiber[], o: FiberDraw = {}): I
   for (const f of F) {
     const col = f.col ?? (f.hi ? C.fork : o.col ?? C.fiber);
     const CH = 6;
-    if (f.hi) {
+    if (f.hi && (o.hiGlow ?? false)) {
       const P = f.pts.filter((p) => depthOf(B, p) > near).map((p) => proj(B, p));
       if (P.length > 1) {
         const wpx = f.w * proj(B, f.pts[0]).s;
-        out.push({z: depthOf(B, f.pts[0]) + 0.3, d: `M${P.map(P2).join('L')}`, stroke: o.hiCol ?? C.fiberHi, sw: Math.max(2, wpx) * 4, round: true, op: gop * 0.13});
+        out.push({z: depthOf(B, f.pts[0]) + 0.3, d: `M${P.map(P2).join('L')}`, stroke: o.hiCol ?? C.fiberHi, sw: Math.max(2, wpx) * 2.2, round: true, op: gop * 0.05});
       }
     }
     for (let i = 0; i < f.pts.length - 1; i += CH) {
@@ -91,7 +91,7 @@ export const fiberItems = (B: Basis, L: Light, F: Fiber[], o: FiberDraw = {}): I
       const fog = fogAmt(B, L, mid);
       const minPx = o.minPx ?? 1.1;
       const thin = clamp(wpx / minPx);
-      const a = gop * thin * (1 - 0.85 * fog) * (f.hi ? 1 : o.dim ?? 0.42);
+      const a = gop * thin * (1 - 0.85 * fog) * (f.hi ? 0.62 : o.dim ?? 0.42);
       if (a < 0.01) continue;
       const z = zs.reduce((x, y) => x + y, 0) / zs.length;
       const c = mix(bg, col, a);

@@ -1,7 +1,7 @@
 {
  "fps": 30,
- "frames": 796,
- "duration": 26.533,
+ "frames": 750,
+ "duration": 25.0,
  "take": "t1_Nv2E",
  "captions": [
   {
@@ -15,7 +15,6 @@
   {
    "text": "tens of thousands of tiny robots",
    "emph": [
-    "tiny",
     "robots"
    ],
    "start": 1.28,
@@ -24,156 +23,156 @@
    "hide": 3.335
   },
   {
-   "text": "into a pig\u2019s eyeball.",
+   "text": "into a pig’s eyeball.",
    "emph": [
     "eyeball"
    ],
    "start": 3.375,
    "end": 4.54,
    "show": 3.335,
-   "hide": 4.9
+   "hide": 4.72
   },
   {
    "text": "Each one was shaped",
    "emph": [],
-   "start": 4.94,
-   "end": 5.77,
-   "show": 4.9,
-   "hide": 5.74
+   "start": 4.76,
+   "end": 5.59,
+   "show": 4.72,
+   "hide": 5.56
   },
   {
    "text": "like a corkscrew.",
    "emph": [
     "corkscrew"
    ],
-   "start": 5.78,
-   "end": 6.66,
-   "show": 5.74,
-   "hide": 6.97
+   "start": 5.6,
+   "end": 6.48,
+   "show": 5.56,
+   "hide": 6.66
   },
   {
    "text": "But watch the bare one.",
    "emph": [
     "bare"
    ],
-   "start": 7.01,
-   "end": 8.26,
-   "show": 6.97,
-   "hide": 8.61
+   "start": 6.7,
+   "end": 7.95,
+   "show": 6.66,
+   "hide": 8.13
   },
   {
    "text": "A magnetic field",
    "emph": [],
-   "start": 8.65,
-   "end": 9.45,
-   "show": 8.61,
-   "hide": 9.415
+   "start": 8.17,
+   "end": 8.97,
+   "show": 8.13,
+   "hide": 8.935
   },
   {
    "text": "tries to spin it,",
    "emph": [],
-   "start": 9.455,
-   "end": 10.34,
-   "show": 9.415,
-   "hide": 10.55
+   "start": 8.975,
+   "end": 9.86,
+   "show": 8.935,
+   "hide": 10.07
   },
   {
    "text": "and it just wobbles",
    "emph": [
     "wobbles"
    ],
-   "start": 10.59,
-   "end": 11.85,
-   "show": 10.55,
-   "hide": 12.01
+   "start": 10.11,
+   "end": 11.37,
+   "show": 10.07,
+   "hide": 11.53
   },
   {
    "text": "in the sticky gel.",
    "emph": [],
-   "start": 12.05,
-   "end": 13.02,
-   "show": 12.01,
-   "hide": 13.4
+   "start": 11.57,
+   "end": 12.54,
+   "show": 11.53,
+   "hide": 12.72
   },
   {
    "text": "So the team borrowed a trick",
    "emph": [],
-   "start": 13.44,
-   "end": 14.62,
-   "show": 13.4,
-   "hide": 14.63
+   "start": 12.76,
+   "end": 13.94,
+   "show": 12.72,
+   "hide": 13.95
   },
   {
    "text": "from a plant that eats bugs.",
    "emph": [],
-   "start": 14.67,
-   "end": 16.09,
-   "show": 14.63,
-   "hide": 16.4
+   "start": 13.99,
+   "end": 15.41,
+   "show": 13.95,
+   "hide": 15.59
   },
   {
    "text": "Insects slip right off its rim.",
    "emph": [
     "slip"
    ],
-   "start": 16.44,
-   "end": 18.15,
-   "show": 16.4,
-   "hide": 18.53
+   "start": 15.63,
+   "end": 17.34,
+   "show": 15.59,
+   "hide": 17.52
   },
   {
    "text": "Give the corkscrew",
    "emph": [],
-   "start": 18.57,
-   "end": 19.23,
-   "show": 18.53,
-   "hide": 19.2
+   "start": 17.56,
+   "end": 18.22,
+   "show": 17.52,
+   "hide": 18.19
   },
   {
    "text": "a coating like that,",
    "emph": [
     "coating"
    ],
-   "start": 19.24,
-   "end": 20.13,
-   "show": 19.2,
-   "hide": 20.38
+   "start": 18.23,
+   "end": 19.12,
+   "show": 18.19,
+   "hide": 19.32
   },
   {
    "text": "and the same field",
    "emph": [
     "same"
    ],
-   "start": 20.42,
-   "end": 21.39,
-   "show": 20.38,
-   "hide": 21.355
+   "start": 19.36,
+   "end": 20.33,
+   "show": 19.32,
+   "hide": 20.295
   },
   {
    "text": "spins it through the gel.",
    "emph": [],
-   "start": 21.395,
-   "end": 22.5,
-   "show": 21.355,
-   "hide": 22.9
+   "start": 20.335,
+   "end": 21.44,
+   "show": 20.295,
+   "hide": 21.62
   },
   {
    "text": "Within half an hour,",
    "emph": [],
-   "start": 22.94,
-   "end": 23.86,
-   "show": 22.9,
-   "hide": 24.01
+   "start": 21.66,
+   "end": 22.58,
+   "show": 21.62,
+   "hide": 22.73
   },
   {
    "text": "the swarm reached the retina.",
    "emph": [
     "retina"
    ],
-   "start": 24.05,
-   "end": 25.44,
-   "show": 24.01,
-   "hide": 25.56
+   "start": 22.77,
+   "end": 24.16,
+   "show": 22.73,
+   "hide": 25.0
   }
  ],
  "words": [
@@ -228,7 +227,7 @@
    "end": 3.69
   },
   {
-   "word": "pig\u2019s",
+   "word": "pig’s",
    "start": 3.695,
    "end": 4.05
   },
@@ -239,353 +238,353 @@
   },
   {
    "word": "Each",
-   "start": 4.94,
-   "end": 5.05
+   "start": 4.76,
+   "end": 4.87
   },
   {
    "word": "one",
-   "start": 5.06,
-   "end": 5.25
+   "start": 4.88,
+   "end": 5.07
   },
   {
    "word": "was",
-   "start": 5.26,
-   "end": 5.42
+   "start": 5.08,
+   "end": 5.24
   },
   {
    "word": "shaped",
-   "start": 5.42,
-   "end": 5.77
+   "start": 5.24,
+   "end": 5.59
   },
   {
    "word": "like",
-   "start": 5.78,
-   "end": 5.89
+   "start": 5.6,
+   "end": 5.71
   },
   {
    "word": "a",
-   "start": 5.9,
-   "end": 6.0
+   "start": 5.72,
+   "end": 5.82
   },
   {
    "word": "corkscrew.",
-   "start": 6.02,
-   "end": 6.66
+   "start": 5.84,
+   "end": 6.48
   },
   {
    "word": "But",
-   "start": 7.01,
-   "end": 7.15
+   "start": 6.7,
+   "end": 6.84
   },
   {
    "word": "watch",
-   "start": 7.155,
-   "end": 7.55
+   "start": 6.845,
+   "end": 7.24
   },
   {
    "word": "the",
-   "start": 7.555,
-   "end": 7.71
+   "start": 7.245,
+   "end": 7.4
   },
   {
    "word": "bare",
-   "start": 7.715,
-   "end": 8.03
+   "start": 7.405,
+   "end": 7.72
   },
   {
    "word": "one.",
-   "start": 8.035,
-   "end": 8.26
+   "start": 7.725,
+   "end": 7.95
   },
   {
    "word": "A",
-   "start": 8.65,
-   "end": 8.7
+   "start": 8.17,
+   "end": 8.22
   },
   {
    "word": "magnetic",
-   "start": 8.69,
-   "end": 9.13
+   "start": 8.21,
+   "end": 8.65
   },
   {
    "word": "field",
-   "start": 9.135,
-   "end": 9.45
+   "start": 8.655,
+   "end": 8.97
   },
   {
    "word": "tries",
-   "start": 9.455,
-   "end": 9.76
+   "start": 8.975,
+   "end": 9.28
   },
   {
    "word": "to",
-   "start": 9.775,
-   "end": 9.93
+   "start": 9.295,
+   "end": 9.45
   },
   {
    "word": "spin",
-   "start": 9.935,
-   "end": 10.25
+   "start": 9.455,
+   "end": 9.77
   },
   {
    "word": "it,",
-   "start": 10.255,
-   "end": 10.34
+   "start": 9.775,
+   "end": 9.86
   },
   {
    "word": "and",
-   "start": 10.59,
-   "end": 10.7
+   "start": 10.11,
+   "end": 10.22
   },
   {
    "word": "it",
-   "start": 10.705,
-   "end": 10.94
+   "start": 10.225,
+   "end": 10.46
   },
   {
    "word": "just",
-   "start": 10.945,
-   "end": 11.22
+   "start": 10.465,
+   "end": 10.74
   },
   {
    "word": "wobbles",
-   "start": 11.225,
-   "end": 11.85
+   "start": 10.745,
+   "end": 11.37
   },
   {
    "word": "in",
-   "start": 12.05,
-   "end": 12.1
+   "start": 11.57,
+   "end": 11.62
   },
   {
    "word": "the",
-   "start": 12.11,
-   "end": 12.26
+   "start": 11.63,
+   "end": 11.78
   },
   {
    "word": "sticky",
-   "start": 12.27,
-   "end": 12.7
+   "start": 11.79,
+   "end": 12.22
   },
   {
    "word": "gel.",
-   "start": 12.71,
-   "end": 13.02
+   "start": 12.23,
+   "end": 12.54
   },
   {
    "word": "So",
-   "start": 13.44,
-   "end": 13.49
+   "start": 12.76,
+   "end": 12.81
   },
   {
    "word": "the",
-   "start": 13.48,
-   "end": 13.62
+   "start": 12.8,
+   "end": 12.94
   },
   {
    "word": "team",
-   "start": 13.63,
-   "end": 13.86
+   "start": 12.95,
+   "end": 13.18
   },
   {
    "word": "borrowed",
-   "start": 13.87,
-   "end": 14.26
+   "start": 13.19,
+   "end": 13.58
   },
   {
    "word": "a",
-   "start": 14.27,
-   "end": 14.35
+   "start": 13.59,
+   "end": 13.67
   },
   {
    "word": "trick",
-   "start": 14.35,
-   "end": 14.62
+   "start": 13.67,
+   "end": 13.94
   },
   {
    "word": "from",
-   "start": 14.67,
-   "end": 14.74
+   "start": 13.99,
+   "end": 14.06
   },
   {
    "word": "a",
-   "start": 14.75,
-   "end": 14.87
+   "start": 14.07,
+   "end": 14.19
   },
   {
    "word": "plant",
-   "start": 14.91,
-   "end": 15.18
+   "start": 14.23,
+   "end": 14.5
   },
   {
    "word": "that",
-   "start": 15.19,
-   "end": 15.34
+   "start": 14.51,
+   "end": 14.66
   },
   {
    "word": "eats",
-   "start": 15.35,
-   "end": 15.67
+   "start": 14.67,
+   "end": 14.99
   },
   {
    "word": "bugs.",
-   "start": 15.67,
-   "end": 16.09
+   "start": 14.99,
+   "end": 15.41
   },
   {
    "word": "Insects",
-   "start": 16.44,
-   "end": 16.86
+   "start": 15.63,
+   "end": 16.05
   },
   {
    "word": "slip",
-   "start": 16.865,
-   "end": 17.22
+   "start": 16.055,
+   "end": 16.41
   },
   {
    "word": "right",
-   "start": 17.225,
-   "end": 17.46
+   "start": 16.415,
+   "end": 16.65
   },
   {
    "word": "off",
-   "start": 17.465,
-   "end": 17.7
+   "start": 16.655,
+   "end": 16.89
   },
   {
    "word": "its",
-   "start": 17.705,
-   "end": 17.94
+   "start": 16.895,
+   "end": 17.13
   },
   {
    "word": "rim.",
-   "start": 17.945,
-   "end": 18.15
+   "start": 17.135,
+   "end": 17.34
   },
   {
    "word": "Give",
-   "start": 18.57,
-   "end": 18.62
+   "start": 17.56,
+   "end": 17.61
   },
   {
    "word": "the",
-   "start": 18.61,
-   "end": 18.71
+   "start": 17.6,
+   "end": 17.7
   },
   {
    "word": "corkscrew",
-   "start": 18.72,
-   "end": 19.23
+   "start": 17.71,
+   "end": 18.22
   },
   {
    "word": "a",
-   "start": 19.24,
-   "end": 19.34
+   "start": 18.23,
+   "end": 18.33
   },
   {
    "word": "coating",
-   "start": 19.36,
-   "end": 19.72
+   "start": 18.35,
+   "end": 18.71
   },
   {
    "word": "like",
-   "start": 19.72,
-   "end": 19.99
+   "start": 18.71,
+   "end": 18.98
   },
   {
    "word": "that,",
-   "start": 20.0,
-   "end": 20.13
+   "start": 18.99,
+   "end": 19.12
   },
   {
    "word": "and",
-   "start": 20.42,
-   "end": 20.47
+   "start": 19.36,
+   "end": 19.41
   },
   {
    "word": "the",
-   "start": 20.46,
-   "end": 20.59
+   "start": 19.4,
+   "end": 19.53
   },
   {
    "word": "same",
-   "start": 20.595,
-   "end": 20.99
+   "start": 19.535,
+   "end": 19.93
   },
   {
    "word": "field",
-   "start": 20.995,
-   "end": 21.39
+   "start": 19.935,
+   "end": 20.33
   },
   {
    "word": "spins",
-   "start": 21.395,
-   "end": 21.79
+   "start": 20.335,
+   "end": 20.73
   },
   {
    "word": "it",
-   "start": 21.795,
-   "end": 21.95
+   "start": 20.735,
+   "end": 20.89
   },
   {
    "word": "through",
-   "start": 21.955,
-   "end": 22.11
+   "start": 20.895,
+   "end": 21.05
   },
   {
    "word": "the",
-   "start": 22.115,
-   "end": 22.27
+   "start": 21.055,
+   "end": 21.21
   },
   {
    "word": "gel.",
-   "start": 22.275,
-   "end": 22.5
+   "start": 21.215,
+   "end": 21.44
   },
   {
    "word": "Within",
-   "start": 22.94,
-   "end": 23.11
+   "start": 21.66,
+   "end": 21.83
   },
   {
    "word": "half",
-   "start": 23.12,
-   "end": 23.38
+   "start": 21.84,
+   "end": 22.1
   },
   {
    "word": "an",
-   "start": 23.4,
-   "end": 23.59
+   "start": 22.12,
+   "end": 22.31
   },
   {
    "word": "hour,",
-   "start": 23.6,
-   "end": 23.86
+   "start": 22.32,
+   "end": 22.58
   },
   {
    "word": "the",
-   "start": 24.05,
-   "end": 24.11
+   "start": 22.77,
+   "end": 22.83
   },
   {
    "word": "swarm",
-   "start": 24.115,
-   "end": 24.51
+   "start": 22.835,
+   "end": 23.23
   },
   {
    "word": "reached",
-   "start": 24.515,
-   "end": 24.91
+   "start": 23.235,
+   "end": 23.63
   },
   {
    "word": "the",
-   "start": 24.915,
-   "end": 25.03
+   "start": 23.635,
+   "end": 23.75
   },
   {
    "word": "retina.",
-   "start": 25.035,
-   "end": 25.44
+   "start": 23.755,
+   "end": 24.16
   }
  ]
 }

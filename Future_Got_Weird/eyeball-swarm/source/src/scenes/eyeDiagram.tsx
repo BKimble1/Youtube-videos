@@ -2,7 +2,7 @@
 // half is cut away along the plane of the injection, so the clear vitreous gel, the lens (left) and the curved retina
 // (lining the back, right) are all in view. Drawn in world units (u = 0.2 µm) in the plane z = 0 and placed by the same
 // camera as the 3D helices, so the cloud, the tip and the eye never slip against each other during the pull-back.
-import React from 'react';
+import React, {useId} from 'react';
 import {norm3, V3} from '../core/three';
 import {C} from '../art/palette';
 import {mix, rgba} from '../core/color';
@@ -68,11 +68,14 @@ const GEL_STRANDS = Array.from({length: 14}, (_, i) => {
   return `M${pts.join('L')}`;
 });
 
-export const EyeDiagram: React.FC<{t: number; k: number; target: V3; cx: number; cy: number; op: number}> = ({t, k, target, cx, cy, op}) => {
+export const EyeDiagram: React.FC<{t: number; k: number; target: V3; cx: number; cy: number; op: number; plume: number}> = ({t, k, target, cx, cy, op, plume: g}) => {
   const px = (n: number) => n / k; // a screen width in world units
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   // the far bowl (retina seen through the gel) clears as the camera backs away: at close range the gel's depth hides it
-  const bowl = 1 - ss(k, 0.012, 0.045);
-  const haze = 1 - ss(k, 0.012, 0.03);
+  // faded in log scale, so the change is spread evenly over the zoom (no red-to-navy flash mid-dive)
+  const lk = Math.log(k);
+  const bowl = 1 - ss(lk, Math.log(0.0125), Math.log(0.45));
+  const haze = 1 - ss(lk, Math.log(0.016), Math.log(0.2));
   const cut = `M${f(ex - RE)},${f(ey)}` + ell(ex, ey, RE, RE * TILT).slice(1);
   const inner = ell(ex, ey, RE - SCL - CHO - RET, (RE - SCL - CHO - RET) * TILT);
   // the dish
@@ -91,58 +94,76 @@ export const EyeDiagram: React.FC<{t: number; k: number; target: V3; cx: number;
   };
   const pipOutline = `M${side(1).join('L')}L${side(-1).reverse().join('L')}Z`;
   const bore = `M${side(1, 0.5).join('L')}L${side(-1, 0.5).reverse().join('L')}Z`;
-  // helices travelling down the bore toward the tip
+  // the injection: robots streaming down the bore to the tip. Two sets, each legible at its own scale: single robots
+  // close to the tip, and a glittering stream along the whole needle at the scale of the eye
   const inBore: React.ReactNode[] = [];
-  for (let i = 0; i < 26; i++) {
-    const span = 3600;
-    const s = (((hash(i * 2.3) * span - 1300 * t) % span) + span) % span;
-    const r = pip(s) * 0.4 * (hash(i * 4.1) * 2 - 1);
-    const x = TIP[0] - INJ[0] * s + perp[0] * r, y = TIP[1] - INJ[1] * s + perp[1] * r;
-    const a = clamp(s / 300) * clamp((span - s) / 600);
-    inBore.push(<line key={i} x1={x - 12} y1={y - 3} x2={x + 12} y2={y + 3} stroke={C.helix[4]} strokeWidth={px(1.8)} strokeLinecap="round" opacity={a * 0.9} />);
+  const micro = ss(k, 0.03, 0.08);
+  if (micro > 0) {
+    for (let i = 0; i < 26; i++) {
+      const span = 3600;
+      const s = (((hash(i * 2.3) * span - 1300 * t) % span) + span) % span;
+      const r = pip(s) * 0.4 * (hash(i * 4.1) * 2 - 1);
+      const x = TIP[0] - INJ[0] * s + perp[0] * r, y = TIP[1] - INJ[1] * s + perp[1] * r;
+      const a = clamp(s / 300) * clamp((span - s) / 600);
+      inBore.push(<line key={i} x1={x - 12} y1={y - 3} x2={x + 12} y2={y + 3} stroke={C.helix[4]} strokeWidth={px(1.8)} strokeLinecap="round" opacity={a * 0.9 * micro} />);
+    }
   }
-  const plume = {x: TIP[0] + 1500 + 4 * (t + 2), y: TIP[1] + 1400};
+  const macro = 1 - ss(k, 0.02, 0.05);
+  if (macro > 0) {
+    for (let i = 0; i < 70; i++) {
+      const span = 1.1 * RE;
+      const v = 34000; // ~250 px/s at the scale of the whole eye
+      const s = (((hash(i * 3.7) * span - v * t) % span) + span) % span;
+      const r = pip(s) * 0.38 * (hash(i * 6.1) * 2 - 1);
+      const x = TIP[0] - INJ[0] * s + perp[0] * r, y = TIP[1] - INJ[1] * s + perp[1] * r;
+      const a = clamp(s / 2500) * clamp((span - s) / 9000);
+      const tw = 0.6 + 0.4 * Math.sin(t * 9 + i * 1.7);
+      inBore.push(<circle key={'m' + i} cx={x} cy={y} r={px(1.5)} fill="#F4FBFF" opacity={a * macro * tw} />);
+    }
+  }
+  const plume = {x: TIP[0] + 2300 * g, y: TIP[1] + 2650 * g};
+  const plumeR = 1500 + 4500 * g;
   return (
     <g transform={`translate(${cx.toFixed(2)} ${cy.toFixed(2)}) scale(${k.toPrecision(6)}) translate(${(-target[0]).toFixed(1)} ${(-target[1]).toFixed(1)})`} opacity={op}>
       <defs>
-        <radialGradient id="ed_bowl" gradientUnits="userSpaceOnUse" cx={ex + 0.35 * RE} cy={ey + 0.05 * RE} r={RE * 1.05}>
+        <radialGradient id={`ed_bowl${uid}`} gradientUnits="userSpaceOnUse" cx={ex + 0.35 * RE} cy={ey + 0.05 * RE} r={RE * 1.05}>
           <stop offset="0" stopColor="#D8693A" />
           <stop offset="0.35" stopColor="#B04A2E" />
           <stop offset="0.7" stopColor="#6E2224" />
           <stop offset="1" stopColor="#2A0B14" />
         </radialGradient>
-        <linearGradient id="ed_bench" gradientUnits="userSpaceOnUse" x1="0" y1={ey + 0.7 * RE} x2="0" y2={ey + 2.4 * RE}>
+        <linearGradient id={`ed_bench${uid}`} gradientUnits="userSpaceOnUse" x1="0" y1={ey + 0.7 * RE} x2="0" y2={ey + 2.4 * RE}>
           <stop offset="0" stopColor={C.bench[3]} />
           <stop offset="0.25" stopColor={C.bench[2]} />
           <stop offset="1" stopColor={C.bench[0]} />
         </linearGradient>
-        <radialGradient id="ed_wall" gradientUnits="userSpaceOnUse" cx={ex} cy={ey - 0.1 * RE} r={RE * 2.4}>
+        <radialGradient id={`ed_wall${uid}`} gradientUnits="userSpaceOnUse" cx={ex} cy={ey - 0.1 * RE} r={RE * 2.4}>
           <stop offset="0" stopColor="#14243A" />
           <stop offset="0.5" stopColor="#080E18" />
           <stop offset="1" stopColor={C.wall} />
         </radialGradient>
-        <radialGradient id="ed_back" gradientUnits="userSpaceOnUse" cx={ex - 0.45 * RE} cy={ey - 0.2 * RE} r={RE * 1.4}>
+        <radialGradient id={`ed_back${uid}`} gradientUnits="userSpaceOnUse" cx={ex - 0.45 * RE} cy={ey - 0.2 * RE} r={RE * 1.4}>
           <stop offset="0" stopColor={C.sclera[4]} />
           <stop offset="0.45" stopColor={C.sclera[3]} />
           <stop offset="0.8" stopColor={C.sclera[1]} />
           <stop offset="1" stopColor={C.sclera[0]} />
         </radialGradient>
-        <linearGradient id="ed_nerve" gradientUnits="userSpaceOnUse" x1="0" y1={ey - 0.05 * RE} x2="0" y2={ey + 0.3 * RE}>
+        <linearGradient id={`ed_nerve${uid}`} gradientUnits="userSpaceOnUse" x1="0" y1={ey - 0.05 * RE} x2="0" y2={ey + 0.3 * RE}>
           <stop offset="0" stopColor={C.nerve[3]} />
           <stop offset="0.6" stopColor={C.nerve[2]} />
           <stop offset="1" stopColor={C.nerve[0]} />
         </linearGradient>
-        <linearGradient id="ed_lens" gradientUnits="userSpaceOnUse" x1={ex - 0.75 * RE} y1={ey - 0.3 * RE} x2={ex - 0.5 * RE} y2={ey + 0.3 * RE}>
+        <linearGradient id={`ed_lens${uid}`} gradientUnits="userSpaceOnUse" x1={ex - 0.75 * RE} y1={ey - 0.3 * RE} x2={ex - 0.5 * RE} y2={ey + 0.3 * RE}>
           <stop offset="0" stopColor="#F4FCFF" stopOpacity="0.85" />
           <stop offset="0.5" stopColor="#CDE6EE" stopOpacity="0.45" />
           <stop offset="1" stopColor="#E8C98A" stopOpacity="0.4" />
         </linearGradient>
-        <radialGradient id="ed_haze" gradientUnits="userSpaceOnUse" cx={plume.x} cy={plume.y} r={4200}>
-          <stop offset="0" stopColor="#E8F8FF" stopOpacity="0.75" />
-          <stop offset="0.5" stopColor="#BDE8FF" stopOpacity="0.3" />
+        <radialGradient id={`ed_haze${uid}`} gradientUnits="userSpaceOnUse" cx={plume.x} cy={plume.y} r={plumeR}>
+          <stop offset="0" stopColor="#E8F8FF" stopOpacity="0.32" />
+          <stop offset="0.5" stopColor="#BDE8FF" stopOpacity="0.12" />
           <stop offset="1" stopColor="#BDE8FF" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="ed_copper" gradientUnits="userSpaceOnUse" x1="0" y1={ey - 1.2 * RE} x2="0" y2={ey + 1.2 * RE}>
+        <linearGradient id={`ed_copper${uid}`} gradientUnits="userSpaceOnUse" x1="0" y1={ey - 1.2 * RE} x2="0" y2={ey + 1.2 * RE}>
           <stop offset="0" stopColor={C.copper[1]} />
           <stop offset="0.45" stopColor={C.copper[3]} />
           <stop offset="1" stopColor={C.copper[0]} />
@@ -150,18 +171,18 @@ export const EyeDiagram: React.FC<{t: number; k: number; target: V3; cx: number;
       </defs>
 
       {/* the lab: wall and bench, with a hole where the cut face shows the gel (the backdrop) */}
-      <path d={`M${f(ex - 30 * RE)},${f(ey - 30 * RE)}H${f(ex + 30 * RE)}V${f(ey + 30 * RE)}H${f(ex - 30 * RE)}Z ${cut}`} fill="url(#ed_wall)" fillRule="evenodd" />
-      <clipPath id="ed_outcut">
+      <path d={`M${f(ex - 30 * RE)},${f(ey - 30 * RE)}H${f(ex + 30 * RE)}V${f(ey + 30 * RE)}H${f(ex - 30 * RE)}Z ${cut}`} fill={`url(#ed_wall${uid})`} fillRule="evenodd" />
+      <clipPath id={`ed_outcut${uid}`}>
         <path d={`M${f(ex - 30 * RE)},${f(ey - 30 * RE)}H${f(ex + 30 * RE)}V${f(ey + 30 * RE)}H${f(ex - 30 * RE)}Z ${cut}`} clipRule="evenodd" />
       </clipPath>
-      <g clipPath="url(#ed_outcut)">
-        <path d={`M${f(ex - 30 * RE)},${f(ey + 0.7 * RE)}H${f(ex + 30 * RE)}V${f(ey + 30 * RE)}H${f(ex - 30 * RE)}Z`} fill="url(#ed_bench)" />
+      <g clipPath={`url(#ed_outcut${uid})`}>
+        <path d={`M${f(ex - 30 * RE)},${f(ey + 0.7 * RE)}H${f(ex + 30 * RE)}V${f(ey + 30 * RE)}H${f(ex - 30 * RE)}Z`} fill={`url(#ed_bench${uid})`} />
         <path d={`M${f(ex - 30 * RE)},${f(ey + 0.7 * RE)}H${f(ex + 30 * RE)}`} stroke="#2B3846" strokeWidth={px(1.5)} />
       </g>
       {/* the field coils (three-axis Helmholtz set in the study): the side pair, at the edges of the frame */}
       {[-1, 1].map((sg) => (
         <g key={sg}>
-          <path d={ell(ex + sg * 1.5 * RE, ey + 0.05 * RE, 0.3 * RE, 1.12 * RE)} fill="none" stroke="url(#ed_copper)" strokeWidth={0.17 * RE} />
+          <path d={ell(ex + sg * 1.5 * RE, ey + 0.05 * RE, 0.3 * RE, 1.12 * RE)} fill="none" stroke={`url(#ed_copper${uid})`} strokeWidth={0.17 * RE} />
           {Array.from({length: 9}, (_, i) => (
             <path key={i} d={ell(ex + sg * 1.5 * RE, ey + 0.05 * RE, 0.3 * RE - 0.075 * RE + i * 0.019 * RE, 1.12 * RE - 0.075 * RE + i * 0.019 * RE)} fill="none" stroke={rgba(C.copper[0], 0.6)} strokeWidth={px(1.2)} />
           ))}
@@ -172,8 +193,8 @@ export const EyeDiagram: React.FC<{t: number; k: number; target: V3; cx: number;
       <path d={ell(ex, dy + dh, drx, dry)} fill={rgba(C.glass, 0.07)} stroke={rgba(C.glass, 0.35)} strokeWidth={px(1.5)} />
       <path d={`M${arcPts(ex, dy, drx, dry, Math.PI, 2 * Math.PI).join('L')}`} fill="none" stroke={rgba(C.glass, 0.55)} strokeWidth={px(2)} />
       {/* the back of the eye: its outer surface below the cut, the optic nerve stub, scraps of muscle */}
-      <path d={ell(ex, ey + 0.06 * RE, RE, RE) + inner} fill="url(#ed_back)" fillRule="evenodd" />
-      <path d={`M${f(ex + 0.9 * RE)},${f(ey + 0.03 * RE)}L${f(ex + 1.28 * RE)},${f(ey + 0.1 * RE)}A${f(0.06 * RE)},${f(0.15 * RE)} 0 0,1 ${f(ex + 1.26 * RE)},${f(ey + 0.38 * RE)}L${f(ex + 0.86 * RE)},${f(ey + 0.33 * RE)}Z`} fill="url(#ed_nerve)" stroke={rgba('#3A2A26', 0.6)} strokeWidth={px(1.5)} />
+      <path d={ell(ex, ey + 0.06 * RE, RE, RE) + inner} fill={`url(#ed_back${uid})`} fillRule="evenodd" />
+      <path d={`M${f(ex + 0.9 * RE)},${f(ey + 0.03 * RE)}L${f(ex + 1.28 * RE)},${f(ey + 0.1 * RE)}A${f(0.06 * RE)},${f(0.15 * RE)} 0 0,1 ${f(ex + 1.26 * RE)},${f(ey + 0.38 * RE)}L${f(ex + 0.86 * RE)},${f(ey + 0.33 * RE)}Z`} fill={`url(#ed_nerve${uid})`} stroke={rgba('#3A2A26', 0.6)} strokeWidth={px(1.5)} />
       <path d={ell(ex + 1.27 * RE, ey + 0.24 * RE, 0.055 * RE, 0.14 * RE)} fill="#E9D3C2" stroke={rgba('#3A2A26', 0.6)} strokeWidth={px(1.2)} />
       <path d={ell(ex + 1.272 * RE, ey + 0.24 * RE, 0.025 * RE, 0.07 * RE)} fill="#F3E2CF" />
       {[[-0.35, 0.95, 0.4], [0.5, 0.88, 0.32], [0.82, -0.52, 0.28]].map(([a, b, w], i) => (
@@ -184,7 +205,7 @@ export const EyeDiagram: React.FC<{t: number; k: number; target: V3; cx: number;
       <path d={ell(ex, ey, RE - SCL, (RE - SCL) * TILT) + inner} fill={C.choroid} fillRule="evenodd" />
       <path d={`M${arcPts(ex, ey, RE - SCL - CHO * 0.5, (RE - SCL - CHO * 0.5) * TILT, -128 * D2R, 128 * D2R, 64).join('L')}`} fill="none" stroke={C.retinaCut} strokeWidth={RET + CHO * 0.4} />
       <g>
-        <path d={inner} fill="url(#ed_bowl)" opacity={bowl} />
+        <path d={inner} fill={`url(#ed_bowl${uid})`} opacity={bowl} />
         <path d={ell(DISC.x, DISC.y, 0.055 * RE, 0.07 * RE)} fill={C.disc} opacity={bowl * 0.85} />
         {VESSELS.map((d, i) => <path key={i} d={d} stroke="#7A0E1C" strokeWidth={0.011 * RE * (i < 2 ? 1.3 : 1)} fill="none" strokeLinecap="round" opacity={bowl * 0.75} />)}
         {/* the gel itself: a clear navy body filling the bowl (the backdrop shows through where the bowl is hidden) */}
@@ -198,12 +219,12 @@ export const EyeDiagram: React.FC<{t: number; k: number; target: V3; cx: number;
           <path d={`M${f(ex - 0.77 * RE)},${f(ey + sg * 0.58 * RE)}L${f(ex - 0.765 * RE)},${f(ey + sg * 0.3 * RE)}`} stroke={C.iris} strokeWidth={0.035 * RE} strokeLinecap="round" />
         </g>
       ))}
-      <path d={ell(ex - 0.63 * RE, ey, 0.16 * RE, 0.33 * RE)} fill="url(#ed_lens)" stroke={rgba('#FFFFFF', 0.7)} strokeWidth={px(1.6)} />
+      <path d={ell(ex - 0.63 * RE, ey, 0.16 * RE, 0.33 * RE)} fill={`url(#ed_lens${uid})`} stroke={rgba('#FFFFFF', 0.7)} strokeWidth={px(1.6)} />
       <path d={`M${arcPts(ex - 0.63 * RE, ey, 0.12 * RE, 0.27 * RE, 200 * D2R, 250 * D2R, 12).join('L')}`} stroke="#FFFFFF" strokeWidth={px(2.4)} fill="none" strokeLinecap="round" opacity={0.8} />
       <path d={`M${arcPts(ex - 0.6 * RE, ey, 0.42 * RE, 0.6 * RE, 128 * D2R, 232 * D2R, 40).join('L')}`} fill={rgba(C.cornea, 0.16)} stroke={rgba(C.cornea, 0.85)} strokeWidth={0.02 * RE} />
       <path d={`M${arcPts(ex - 0.6 * RE, ey, 0.42 * RE, 0.6 * RE, 150 * D2R, 175 * D2R, 12).join('L')}`} stroke="#FFFFFF" strokeWidth={px(2.6)} fill="none" strokeLinecap="round" opacity={0.75} />
       {/* the cloud, seen whole: a faint haze where tens of thousands of helices hang in the gel */}
-      {haze > 0.002 && <ellipse cx={plume.x} cy={plume.y} rx={4200} ry={3600} fill="url(#ed_haze)" opacity={haze} />}
+      {haze > 0.002 && <ellipse cx={plume.x} cy={plume.y} rx={plumeR} ry={plumeR * 0.9} fill={`url(#ed_haze${uid})`} opacity={haze} />}
       {/* the pipette tip, in through a small incision at the upper left */}
       <path d={pipOutline} fill={rgba(C.pipette, 0.2)} stroke={rgba('#FFFFFF', 0.85)} strokeWidth={px(1.8)} strokeLinejoin="round" />
       <path d={bore} fill={rgba('#9FD8EE', 0.18)} />

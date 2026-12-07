@@ -1,0 +1,681 @@
+[
+ {
+  "t": 0.0,
+  "sfx": "pull back out to the whole eye (whoosh down)",
+  "level_db": -25,
+  "bus": "tex",
+  "dur": 1.1
+ },
+ {
+  "t": 0.22,
+  "sfx": "close pass catches the light (glint)",
+  "level_db": -32,
+  "bus": "dot",
+  "dur": 0.5
+ },
+ {
+  "t": 0.35,
+  "sfx": "injection: a pressurised push and robots fizzing from the tip",
+  "level_db": -27,
+  "bus": "tex",
+  "dur": 2.0
+ },
+ {
+  "t": 0.85,
+  "sfx": "the whole eye in its dish: soft low landing",
+  "level_db": -19,
+  "bus": "accent",
+  "dur": 1.0
+ },
+ {
+  "t": 1.93,
+  "sfx": "dive into the plume (whoosh up)",
+  "level_db": -24,
+  "bus": "tex",
+  "dur": 1.355
+ },
+ {
+  "t": 2.995,
+  "sfx": "the points of light resolve into robots",
+  "level_db": -33,
+  "bus": "dot",
+  "dur": 0.9
+ },
+ {
+  "t": 3.465,
+  "sfx": "robot passes close by (1)",
+  "level_db": -33,
+  "bus": "tex",
+  "dur": 0.55
+ },
+ {
+  "t": 4.065,
+  "sfx": "robot passes close by (2)",
+  "level_db": -33,
+  "bus": "tex",
+  "dur": 0.55
+ },
+ {
+  "t": 4.72,
+  "sfx": "the robot spinning about its axis (soft whirr)",
+  "level_db": -31,
+  "bus": "tex",
+  "dur": 2.047
+ },
+ {
+  "t": 5.79,
+  "sfx": "it screws forward (gentle lift)",
+  "level_db": -32,
+  "bus": "tex",
+  "dur": 0.7
+ },
+ {
+  "t": 6.667,
+  "sfx": "cut: the bare comparison",
+  "level_db": -27,
+  "bus": "dot",
+  "dur": 0.5
+ },
+ {
+  "t": 8.21,
+  "sfx": "field on: soft rotating hum (bare)",
+  "level_db": -30,
+  "bus": "tex",
+  "dur": 4.623
+ },
+ {
+  "t": 10.815,
+  "sfx": "bare helix: tick 1 (catches)",
+  "level_db": -16,
+  "bus": "accent",
+  "dur": 0.09
+ },
+ {
+  "t": 11.195,
+  "sfx": "bare helix: tick 2 (softer, uneven)",
+  "level_db": -20.152166210034924,
+  "bus": "accent",
+  "dur": 0.09
+ },
+ {
+  "t": 12.733,
+  "sfx": "cut: the pitcher plant (leafy brush)",
+  "level_db": -28,
+  "bus": "tex",
+  "dur": 0.6
+ },
+ {
+  "t": 15.008,
+  "sfx": "ant footfall 1",
+  "level_db": -38.0,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 15.133,
+  "sfx": "ant footfall 2",
+  "level_db": -37.6,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 15.258,
+  "sfx": "ant footfall 3",
+  "level_db": -37.2,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 15.383,
+  "sfx": "ant footfall 4",
+  "level_db": -36.8,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 15.508,
+  "sfx": "ant footfall 5",
+  "level_db": -36.4,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 15.633,
+  "sfx": "ant footfall 6",
+  "level_db": -36.0,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 15.758,
+  "sfx": "ant footfall 7",
+  "level_db": -35.6,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 15.883,
+  "sfx": "ant footfall 8",
+  "level_db": -35.6,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 15.995,
+  "sfx": "front feet step onto the wet slope",
+  "level_db": -27,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.105,
+  "sfx": "front feet slip (wet squeak)",
+  "level_db": -24,
+  "bus": "accent",
+  "dur": 0.2
+ },
+ {
+  "t": 16.145,
+  "sfx": "scrabble tap 1",
+  "level_db": -37.5552425502273,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.194,
+  "sfx": "scrabble tap 2",
+  "level_db": -38.33968897889073,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.243,
+  "sfx": "scrabble tap 3",
+  "level_db": -38.57247422650349,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.286,
+  "sfx": "scrabble tap 4",
+  "level_db": -40.2889500983806,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.348,
+  "sfx": "scrabble tap 5",
+  "level_db": -40.819138601828605,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.392,
+  "sfx": "scrabble tap 6",
+  "level_db": -39.25554206185089,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.441,
+  "sfx": "scrabble tap 7",
+  "level_db": -39.91949868230031,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.455,
+  "sfx": "slides down the wet slope (slick glide)",
+  "level_db": -22,
+  "bus": "accent",
+  "dur": 0.555
+ },
+ {
+  "t": 16.498,
+  "sfx": "scrabble tap 8",
+  "level_db": -41.581846509631134,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.558,
+  "sfx": "scrabble tap 9",
+  "level_db": -42.22145789709312,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.595,
+  "sfx": "scrabble tap 10",
+  "level_db": -40.982404032927526,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.659,
+  "sfx": "scrabble tap 11",
+  "level_db": -41.80606563836732,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.709,
+  "sfx": "scrabble tap 12",
+  "level_db": -43.051082486868744,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.76,
+  "sfx": "scrabble tap 13",
+  "level_db": -43.62126684905301,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.821,
+  "sfx": "scrabble tap 14",
+  "level_db": -42.57281881051337,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.87,
+  "sfx": "falls into the pitcher (air falling away)",
+  "level_db": -31,
+  "bus": "tex",
+  "dur": 0.6
+ },
+ {
+  "t": 16.94,
+  "sfx": "wet glint brightening (rising sparkle)",
+  "level_db": -35,
+  "bus": "dot",
+  "dur": 0.593
+ },
+ {
+  "t": 17.39,
+  "sfx": "faint plip, far down inside",
+  "level_db": -37,
+  "bus": "dot",
+  "dur": 0.21
+ },
+ {
+  "t": 17.523,
+  "sfx": "cut: the rim glint becomes the film highlight",
+  "level_db": -26,
+  "bus": "accent",
+  "dur": 1.2
+ },
+ {
+  "t": 18.45,
+  "sfx": "coating shimmer along the helix",
+  "level_db": -33,
+  "bus": "dot",
+  "dur": 0.8
+ },
+ {
+  "t": 19.36,
+  "sfx": "the same field: the same hum (coated)",
+  "level_db": -30,
+  "bus": "tex",
+  "dur": 3.0
+ },
+ {
+  "t": 19.48,
+  "sfx": "coated helix: one smooth sweep past the fork",
+  "level_db": -16,
+  "bus": "accent",
+  "dur": 1.62
+ },
+ {
+  "t": 21.61,
+  "sfx": "half an hour compressed (rush toward the retina)",
+  "level_db": -23,
+  "bus": "tex",
+  "dur": 1.79
+ },
+ {
+  "t": 22.967,
+  "sfx": "swarm docking 1",
+  "level_db": -41.45377871905701,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.036,
+  "sfx": "swarm docking 3",
+  "level_db": -44.57438399007476,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.086,
+  "sfx": "swarm docking 5",
+  "level_db": -41.41479486792703,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.153,
+  "sfx": "swarm docking 7",
+  "level_db": -43.983000340076245,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.158,
+  "sfx": "swarm docking 9",
+  "level_db": -44.32740815026019,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.184,
+  "sfx": "swarm docking 11",
+  "level_db": -44.96511128247754,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.209,
+  "sfx": "swarm docking 13",
+  "level_db": -41.28853035095387,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.217,
+  "sfx": "swarm docking 15",
+  "level_db": -41.70284101277897,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.228,
+  "sfx": "swarm docking 17",
+  "level_db": -44.13157145797129,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.23,
+  "sfx": "the hero touches the retina",
+  "level_db": -24,
+  "bus": "accent",
+  "dur": 0.4
+ },
+ {
+  "t": 23.298,
+  "sfx": "swarm docking 19",
+  "level_db": -41.960780964708455,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.3,
+  "sfx": "the swarm settles: soft glittering swell (into the loop)",
+  "level_db": -31,
+  "bus": "tex",
+  "dur": 2.65
+ },
+ {
+  "t": 23.321,
+  "sfx": "swarm docking 21",
+  "level_db": -41.87283867429654,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.343,
+  "sfx": "swarm docking 23",
+  "level_db": -40.50018571716168,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.36,
+  "sfx": "swarm docking 25",
+  "level_db": -43.84207917876911,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.412,
+  "sfx": "swarm docking 27",
+  "level_db": -41.91245766372741,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.445,
+  "sfx": "swarm docking 29",
+  "level_db": -42.88338230336929,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.499,
+  "sfx": "swarm docking 31",
+  "level_db": -43.87058434904171,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.535,
+  "sfx": "swarm docking 33",
+  "level_db": -40.08868008144194,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.622,
+  "sfx": "swarm docking 35",
+  "level_db": -43.90855340537382,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.643,
+  "sfx": "swarm docking 37",
+  "level_db": -43.19355234166685,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.678,
+  "sfx": "swarm docking 39",
+  "level_db": -44.96655054225879,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.711,
+  "sfx": "swarm docking 41",
+  "level_db": -44.1564093058284,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.735,
+  "sfx": "\"retina\": warm shimmer",
+  "level_db": -27,
+  "bus": "accent",
+  "dur": 1.8
+ },
+ {
+  "t": 23.747,
+  "sfx": "swarm docking 43",
+  "level_db": -41.63823479721883,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.794,
+  "sfx": "swarm docking 45",
+  "level_db": -42.18025195612498,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.863,
+  "sfx": "swarm docking 47",
+  "level_db": -41.9970914389576,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.879,
+  "sfx": "swarm docking 49",
+  "level_db": -44.263908138255154,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.89,
+  "sfx": "swarm docking 51",
+  "level_db": -42.89458134865238,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.899,
+  "sfx": "swarm docking 53",
+  "level_db": -42.26370151253778,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.046,
+  "sfx": "swarm docking 55",
+  "level_db": -43.35012784178319,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.125,
+  "sfx": "swarm docking 57",
+  "level_db": -40.19195646787878,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.202,
+  "sfx": "swarm docking 59",
+  "level_db": -44.0222783808954,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.28,
+  "sfx": "close pass across the lens (wraps the loop)",
+  "level_db": -22,
+  "bus": "tex",
+  "dur": 1.97
+ },
+ {
+  "t": 24.289,
+  "sfx": "swarm docking 61",
+  "level_db": -42.58973508893789,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.297,
+  "sfx": "swarm docking 63",
+  "level_db": -40.12731153510081,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.316,
+  "sfx": "swarm docking 65",
+  "level_db": -41.56163323996511,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.322,
+  "sfx": "swarm docking 67",
+  "level_db": -40.862571455527494,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.358,
+  "sfx": "swarm docking 69",
+  "level_db": -42.14286415433445,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.38,
+  "sfx": "swarm docking 71",
+  "level_db": -40.38667642619167,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.452,
+  "sfx": "swarm docking 73",
+  "level_db": -42.36179618442607,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.517,
+  "sfx": "swarm docking 75",
+  "level_db": -40.26671722758876,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.551,
+  "sfx": "swarm docking 77",
+  "level_db": -40.67343403836436,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.596,
+  "sfx": "swarm docking 79",
+  "level_db": -42.061134963239596,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.636,
+  "sfx": "swarm docking 81",
+  "level_db": -44.05634320695078,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.653,
+  "sfx": "swarm docking 83",
+  "level_db": -42.09657658038304,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.725,
+  "sfx": "swarm docking 85",
+  "level_db": -42.91705650610736,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.777,
+  "sfx": "swarm docking 87",
+  "level_db": -40.54396180142825,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.859,
+  "sfx": "swarm docking 89",
+  "level_db": -42.02528481685247,
+  "bus": "dot",
+  "dur": 0.09
+ }
+]

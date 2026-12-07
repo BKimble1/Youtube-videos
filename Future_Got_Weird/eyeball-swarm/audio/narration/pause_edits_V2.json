@@ -1,0 +1,66 @@
+[
+ {
+  "after": "eyeball.",
+  "at_s": 4.54,
+  "gap_s": 0.4,
+  "kept_s": 0.22,
+  "removed_s": 0.18,
+  "peak_db_in_cut": -78.8
+ },
+ {
+  "after": "corkscrew.",
+  "at_s": 6.66,
+  "gap_s": 0.35,
+  "kept_s": 0.22,
+  "removed_s": 0.13,
+  "peak_db_in_cut": -78.6
+ },
+ {
+  "after": "one.",
+  "at_s": 8.26,
+  "gap_s": 0.39,
+  "kept_s": 0.22,
+  "removed_s": 0.17,
+  "peak_db_in_cut": -79.8
+ },
+ {
+  "after": "gel.",
+  "at_s": 13.02,
+  "gap_s": 0.42,
+  "kept_s": 0.22,
+  "removed_s": 0.2,
+  "peak_db_in_cut": -80.5
+ },
+ {
+  "after": "bugs.",
+  "at_s": 16.09,
+  "gap_s": 0.35,
+  "kept_s": 0.22,
+  "removed_s": 0.13,
+  "peak_db_in_cut": -80.6
+ },
+ {
+  "after": "rim.",
+  "at_s": 18.15,
+  "gap_s": 0.42,
+  "kept_s": 0.22,
+  "removed_s": 0.2,
+  "peak_db_in_cut": -80.1
+ },
+ {
+  "after": "that,",
+  "at_s": 20.13,
+  "gap_s": 0.29,
+  "kept_s": 0.24,
+  "removed_s": 0.05,
+  "peak_db_in_cut": -70.5
+ },
+ {
+  "after": "gel.",
+  "at_s": 22.5,
+  "gap_s": 0.44,
+  "kept_s": 0.22,
+  "removed_s": 0.22,
+  "peak_db_in_cut": -80.2
+ }
+]

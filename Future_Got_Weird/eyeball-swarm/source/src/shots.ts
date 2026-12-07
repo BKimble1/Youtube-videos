@@ -1,11 +1,13 @@
 // Shot boundaries and every timed motion, derived from the measured narration (data/timeline.json). The picture, the
-// HUD and the sound cues (tools/export_cues.ts) all read these, so they cannot drift apart.
+// sound cues (tools/export_cues.ts) all read these, so they cannot drift apart.
 import {clamp, DUR, FPS, ss, ss5, word} from './lib';
 
 /** hard cuts, on caption changes (frame-exact) */
-export const CUT2 = 210 / FPS; // "But watch the bare one": the bare comparison
-export const CUT3 = 402 / FPS; // "So the team borrowed a trick": the pitcher plant
-export const CUT4 = 556 / FPS; // "Give the corkscrew": the coated comparison
+/** a cut lands on the frame nearest 40 ms before its first word (the picture leads the voice by a hair) */
+const cutAt = (w: string) => Math.round((word(w).start - 0.04) * FPS) / FPS;
+export const CUT2 = cutAt('but'); // "But watch the bare one": the bare comparison
+export const CUT3 = cutAt('so'); // "So the team borrowed a trick": the pitcher plant
+export const CUT4 = cutAt('give'); // "Give the corkscrew": the coated comparison
 export const SHOTS = {s1: 0, s2: CUT2, s3: CUT3, s4: CUT4};
 
 /** the rotating field: one period (the indicator and every driven helix turn at this rate; the real field turns at
@@ -44,8 +46,8 @@ export const bareState = (t: number) => {
   const env = ss(t, FIELD2, FIELD2 + 0.45);
   // rocking about the long axis: it follows the field part way, then is pulled back (never a full turn)
   let phi = PHI0 + env * (0.78 * Math.sin(psi) + 0.16 * Math.sin(2 * psi + 0.9));
-  let jx = env * 0.05 * Math.sin(psi + 1.1);
-  let tilt = env * 0.075; // the axis wobbles round a small cone (the study: "a wobbling motion")
+  let jx = env * 0.09 * Math.sin(psi + 1.1);
+  let tilt = env * 0.11; // the axis wobbles round a small cone (the study: "a wobbling motion")
   for (const [tk, a] of TICKS) {
     phi -= a * 0.42 * ringf(t, tk, 6.5, 0.09);
     jx -= a * 0.1 * ringf(t, tk, 6.5, 0.07);
@@ -57,7 +59,7 @@ export const bareState = (t: number) => {
 
 // ------------------------------------------------------------------ the coated helix (shots 4-5): it screws forward
 /** advance per field turn (u); the helix is locked to the field */
-export const ADV = 2.4;
+export const ADV = 3.0;
 export const T_COMPRESS = word('within').start; // "Within half an hour": the journey compresses
 export const VMAX = 58;
 export const T_LAND = word('swarm').end + 0.02; // the hero helix touches the retina

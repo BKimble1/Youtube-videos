@@ -6,11 +6,11 @@ import {basis, proj} from '../source/src/core/three';
 import {CAPTIONS, FPS, FRAMES} from '../source/src/lib';
 import {capIndex, capY} from '../source/src/Captions';
 import {CUT2, CUT3, CUT4, bareState, heroPhi, heroX} from '../source/src/shots';
-import {camB, FORK_J} from '../source/src/scenes/compare';
+import {camB, camBare, FORK_J} from '../source/src/scenes/compare';
 import {tipPt, centre} from '../source/src/gel/helix';
 import {antState, camP} from '../source/src/scenes/pitcher';
 import {passPose, passTau} from '../source/src/scenes/closePass';
-import {camA, heroA} from '../source/src/scenes/opening';
+import {camA, heroPoseA} from '../source/src/scenes/opening';
 
 const LINE = 66 * 1.16, PAD = 26;
 // a rough line count: the caption box is 760 px wide, Nunito Black 66 px ~ 36 px per character
@@ -24,7 +24,7 @@ for (let f = 0; f < FRAMES; f++) {
   const box = {x0: 110, x1: 870, y0: y - h, y1: y + h};
   const pts: [string, number, number][] = [];
   if (t >= CUT2 && t < CUT3) {
-    const B = basis(camB(0)), s = bareState(t), p = {c: [s.x, 0, 0] as [number, number, number], ax: s.ax, phi: s.phi};
+    const B = basis(camBare(t)), s = bareState(t), p = {c: [s.x, 0, 0] as [number, number, number], ax: s.ax, phi: s.phi};
     const tp = proj(B, tipPt(p)), J = proj(B, FORK_J);
     pts.push(['tip', tp.x, tp.y], ['fork', J.x, J.y]);
   } else if (t >= CUT4) {
@@ -37,8 +37,11 @@ for (let f = 0; f < FRAMES; f++) {
     for (const [k, F] of antState(t).feet.entries()) pts.push([`foot${k}`, 540 + (F[0] - cx) * z, 960 + (F[1] - cy) * z]);
   } else {
     const cam = camA(t), B = basis(cam);
-    const h = proj(B, heroA(t));
-    if (h.s > 0) pts.push(['heroA', h.x, h.y]);
+    const hp = heroPoseA(t);
+    for (const sx of [0, 0.25, 0.5, 0.75, 1]) {
+      const h = proj(B, centre(hp, sx));
+      if (h.z > 1) pts.push([`heroA${sx}`, h.x, h.y]);
+    }
   }
   const tau = passTau(t);
   if (tau !== null) {

@@ -6,7 +6,8 @@ compressor, voice peak limiter, voice-keyed ducking, circular true-peak limiter,
 Everything is circular: effects that cross the end wrap to the start (the close pass that joins the end to the opening),
 filters run as if the film were periodic, and the music is exactly 11 bars of 4/4 over the film, so the loop is seamless.
 
-Sound design, by the brief:
+Sound design, by the brief (V2 adds the injection, the dive, the robot's spin, the ant's struggle and fall, and the
+swarm settling; the elapsed-time counter went with the on-screen dial):
   - the bare helix: two soft, uneven ticks where it tries to turn and fails (no sweep)
   - the coated helix: one smooth sweep as the same field carries it past the fork
   - the field itself: the same soft rotating hum in both comparisons (same rate), so "the same field" is audible too
@@ -22,7 +23,7 @@ from audio_lib import SR, db, lp, hp, bp, circ, smooth, norm, rmsn, svf, impulse
 from scipy.signal import resample_poly
 
 EP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NAME = sys.argv[1] if len(sys.argv) > 1 else 'mix_v1'
+NAME = sys.argv[1] if len(sys.argv) > 1 else 'mix_v2'
 CJ = json.load(open(os.path.join(EP, 'audio/cues.json')))
 DUR = CJ['DUR']
 A.init(DUR, seed=23)
@@ -30,7 +31,7 @@ N = A.N
 t = A.t
 rng = A.rng
 noise = A.noise
-NARRATION = 'audio/narration/FGW_EYEBALL_SWARM_narration_V1.wav'
+NARRATION = 'audio/narration/FGW_EYEBALL_SWARM_narration_V2.wav'
 CUT2, CUT3, CUT4 = CJ['CUT2'], CJ['CUT3'], CJ['CUT4']
 OP, CO, ANT, JY = CJ['open'], CJ['coated'], CJ['ant'], CJ['journey']
 
@@ -87,16 +88,32 @@ def low_hit(f0=78, f1=44, dur=0.9, dcy=0.18):
 d = OP['pass_in'] + 1.25
 place(whoosh(d, 700, 2600, 1.6, 1.2, peak=(OP['pass_in'] + 0.5) / d), DUR - OP['pass_in'], 'close pass across the lens (wraps the loop)', -22, 'tex')
 x = tt(0.5)
-place(chime([2637.0, 3951.1], 0.5, 0.12) * np.sin(np.pi * x / 0.5), 0.42, 'close pass catches the light (glint)', -32, 'dot')
-# the injection: a soft pressurised pour from the pipette tip, settling as the cloud spreads
-x = tt(3.2); u = x / 3.2
-pour = svf(noise(len(x)), 900 - 400 * u, 1.1) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 5.3 * x)))
-pour += 0.4 * bp(impulses(np.full(len(x), 90.0), 0.0008), 1800, 6000)
-place(pour * (1 - u) ** 1.3 * (1 - np.exp(-x / 0.02)), 0.0, 'injection: helices pouring from the pipette', -30, 'tex')
-# the pull back to the whole eye, and the eye arriving in frame
-place(whoosh(OP['wide'] - OP['pull'] + 0.25, 2400, 300, 1.1, 1.3, peak=0.6), OP['pull'] - 0.05, 'pull back through the eye (whoosh down)', -24, 'tex')
-place(low_hit(70, 40, 1.0, 0.22) + 0.25 * chime([987.8, 1479.98, 1975.5], 1.0, 0.35), OP['wide'] - 0.02, 'the whole eye in its dish: soft low landing', -18, 'accent')
-place(whoosh(OP['dive_end'] - OP['dive'] + 0.1, 300, 2600, 1.2, 1.3, peak=0.7), OP['dive'] - 0.05, 'dive back into the gel (whoosh up)', -25, 'tex')
+place(chime([2637.0, 3951.1], 0.5, 0.12) * np.sin(np.pi * x / 0.5), 0.22, 'close pass catches the light (glint)', -32, 'dot')
+# the pull back out to the whole eye (already moving on the first frame)
+place(whoosh(OP['wide'] + 0.2, 2400, 320, 1.1, 1.3, peak=0.45), 0.0, 'pull back out to the whole eye (whoosh down)', -25, 'tex')
+place(low_hit(70, 40, 1.0, 0.22) + 0.25 * chime([987.8, 1479.98, 1975.5], 1.0, 0.35), OP['wide'] - 0.05, 'the whole eye in its dish: soft low landing', -19, 'accent')
+# the injection: a soft pressurised push down the pipette, and the robots fizzing out of the tip into the gel
+x = tt(2.0); u = x / 2.0
+push = svf(noise(len(x)), 700 + 500 * u, 1.3) * (0.7 + 0.3 * np.abs(np.sin(2 * np.pi * 4.1 * x)))
+fizz = bp(impulses(np.full(len(x), 140.0), 0.0006), 2500, 8000)
+inj = (rmsn(push) + 0.55 * rmsn(fizz)) * np.sin(np.pi * np.clip(u * 1.15, 0, 1)) ** 0.8 * (1 - np.exp(-x / 0.05))
+place(inj, 0.35, 'injection: a pressurised push and robots fizzing from the tip', -27, 'tex')
+# the dive into the plume (the micro transition), and the robots resolving out of it
+place(whoosh(OP['resolved'] - OP['dive'] + 0.25, 280, 2800, 1.2, 1.3, peak=0.72), OP['dive'] - 0.08, 'dive into the plume (whoosh up)', -24, 'tex')
+place(chime([1567.98, 2349.3, 3135.96], 0.9, 0.22), OP['resolved'] - 0.12, 'the points of light resolve into robots', -33, 'dot')
+# the track through the school: two soft air passes as robots slide by close to the lens
+for k, tp_ in enumerate((OP['resolved'] + 0.35, OP['resolved'] + 0.95)):
+    place(whoosh(0.55, 500, 1500, 1.4, 1.5, peak=0.5), tp_, f'robot passes close by ({k + 1})', -33, 'tex')
+# the close-up: the robot turning about its long axis, a soft fine whirr at its spin rate (it is not a motor: it is
+# the field's rotation heard through the robot), and a gentle lift as it screws forward on "corkscrew"
+def whirr(dur, rate, f0=180.0):
+    x = tt(dur)
+    w = 2 * np.pi * rate * x
+    body = sum(a * np.sin(2 * np.pi * f0 * h * x) for h, a in ((1, 1.0), (2, 0.4), (3, 0.18)))
+    air = svf(noise(len(x)), 1100 + 300 * np.cos(w), 3.5)
+    return (rmsn(body) + 0.5 * rmsn(air)) * (0.7 + 0.3 * np.cos(w)) * env_lin(len(x), 0.3, 0.3)
+place(whirr(CUT2 - OP['close'] + 0.1, 1 / CJ['PER']), OP['close'], 'the robot spinning about its axis (soft whirr)', -31, 'tex')
+place(whoosh(0.7, 600, 1300, 2.0, 1.4, peak=0.4), OP['corkscrew'] - 0.05, 'it screws forward (gentle lift)', -32, 'tex')
 
 # ---------------------------------------------------------------- cuts
 place(low_hit(90, 55, 0.5, 0.1), CUT2, 'cut: the bare comparison', -27, 'dot')
@@ -136,42 +153,49 @@ place(chime([2349.3, 3520.0], 0.8, 0.25), CO['coat'] + 0.15, 'coating shimmer al
 
 # ---------------------------------------------------------------- shot 3: the ant
 for k, tf in enumerate(ANT['footfalls']):
-    place(soft_tick(3100 + 200 * (k % 2), 0.003, 0.2), tf, f'ant footfall {k + 1}', -38 + 1.5 * k, 'dot')
-place(soft_tick(2600, 0.004, 0.35), ANT['ins'], 'front feet plant on the rim', -26, 'dot')
-place(soft_tick(2900, 0.0035, 0.3), ANT['rear'] + 0.1, 'rear feet: one more step', -28, 'dot')
-place(soft_tick(2750, 0.0035, 0.3), ANT['rear'] + 0.17, 'rear feet: one more step (2)', -29, 'dot')
+    place(soft_tick(3100 + 200 * (k % 2), 0.003, 0.2), tf, f'ant footfall {k + 1}', -38 + 0.4 * min(k, 6), 'dot')
+place(soft_tick(2600, 0.004, 0.35), ANT['stop'], 'front feet step onto the wet slope', -27, 'dot')
 # the slip: a quick wet squeak as the front feet go
 x = tt(0.2); u = x / 0.2
 squeak = np.sin(2 * np.pi * np.cumsum(1700 + 1300 * u ** 0.7) / SR) * np.sin(np.pi * u) ** 0.8
-place(squeak + 0.5 * svf(noise(len(x)), 2400, 4.0) * np.sin(np.pi * u), ANT['slip'], 'front feet slip (wet squeak)', -23, 'accent')
-# the slide over the edge: a slick descending glide, then a faint plip far below
-d = ANT['gone'] - ANT['slide'] + 0.15
+place(squeak + 0.5 * svf(noise(len(x)), 2400, 4.0) * np.sin(np.pi * u), ANT['slip'], 'front feet slip (wet squeak)', -24, 'accent')
+# the struggle: tiny scrabbling taps (all six legs pedalling, no grip) that thin out as it slides
+tsc = ANT['slip'] + 0.04
+k = 0
+while tsc < ANT['edge'] - 0.05:
+    u = (tsc - ANT['slip']) / (ANT['edge'] - ANT['slip'])
+    place(soft_tick(2900 + 700 * rng.random(), 0.0025, 0.15), tsc, f'scrabble tap {k + 1}', -37 - 6 * u - 2 * rng.random(), 'dot')
+    tsc += 0.035 + 0.03 * rng.random()
+    k += 1
+# the slide down the wet slope: a slick descending glide
+d = ANT['edge'] - ANT['slide'] + 0.12
 x = tt(d); u = x / d
-glide = np.sin(2 * np.pi * np.cumsum(1400 * 0.35 ** u) / SR) * np.sin(np.pi * np.clip(u * 1.1, 0, 1)) ** 0.7 * (1 - u) ** 0.5
+glide = np.sin(2 * np.pi * np.cumsum(1400 * 0.4 ** u) / SR) * np.sin(np.pi * np.clip(u * 1.1, 0, 1)) ** 0.7 * (1 - u) ** 0.5
 wetsl = svf(noise(len(x)), 1600 * 0.5 ** u, 3.0) * np.sin(np.pi * u)
-place(0.6 * rmsn(glide) + rmsn(wetsl), ANT['slide'], 'slides over the edge (slick glide down)', -21, 'accent')
-place(A.bubble(520, 0.03, 0.4), ANT['gone'] + 0.18, 'faint plip, far down inside', -36, 'dot')
+place(0.5 * rmsn(glide) + rmsn(wetsl), ANT['slide'], 'slides down the wet slope (slick glide)', -22, 'accent')
+# the fall into the pitcher: air falling away, then a faint plip far below
+place(whoosh(0.6, 1300, 380, 1.6, 1.6, peak=0.3), ANT['edge'] - 0.02, 'falls into the pitcher (air falling away)', -31, 'tex')
+place(A.bubble(520, 0.03, 0.4), ANT['edge'] + 0.5, 'faint plip, far down inside', -37, 'dot')
 # the glint the camera pushes into
-d = CUT4 - (ANT['gone'] + 0.1)
+d = CUT4 - (ANT['edge'] + 0.05)
 x = tt(d); u = x / d
 sp = sum(np.sin(2 * np.pi * f * (1 + 0.1 * u) * x) for f in (3520.0, 4698.6, 5274.0)) * u ** 2
-place(sp * (1 - np.exp(-(1 - u) * 40)), ANT['gone'] + 0.1, 'wet glint brightening (rising sparkle)', -35, 'dot')
+place(sp * (1 - np.exp(-(1 - u) * 40)), ANT['edge'] + 0.05, 'wet glint brightening (rising sparkle)', -35, 'dot')
 
 # ---------------------------------------------------------------- shot 5: the journey, the landing, the swarm
 d = JY['land'] - JY['compress'] + 0.2
 x = tt(d); u = x / d
 rush = whoosh(d, 350, 2200, 0.9, 1.0, peak=0.55)
 place(rush, JY['compress'] - 0.05, 'half an hour compressed (rush toward the retina)', -23, 'tex')
-# the elapsed-time counter: a soft quick ticking that slows as it reaches +30 MIN
-tk_t = JY['compress'] + 0.05
-k = 0
-while tk_t < JY['land'] - 0.15:
-    place(soft_tick(2400, 0.002, 0.1), tk_t, f'counter tick {k + 1}', -41, 'dot')
-    tk_t += 0.06 + 0.1 * ((tk_t - JY['compress']) / (JY['land'] - JY['compress'])) ** 2
-    k += 1
 place(np.pad(soft_tick(900, 0.02, 0.8), (0, int(0.4 * SR) - int(0.09 * SR))) + 0.5 * low_hit(120, 70, 0.4, 0.06), JY['land'] - 0.02, 'the hero touches the retina', -24, 'accent')
 for k, ta in enumerate(JY['arrivals']):
-    place(soft_tick(1800 + 900 * rng.random(), 0.004, 0.3), ta, f'swarm docking {k + 1}', -38 - 4 * rng.random(), 'dot')
+    if k % 2: continue  # half of them: a soft scatter, not a machine-gun
+    place(soft_tick(1800 + 900 * rng.random(), 0.004, 0.3), ta, f'swarm docking {k + 1}', -40 - 5 * rng.random(), 'dot')
+# the swarm settling across the retina: a soft glittering swell that carries over the loop into the opening
+d = DUR - JY['land'] + 0.9
+x = tt(d); u = x / d
+gl = bp(impulses(np.full(len(x), 60.0), 0.0005), 3000, 9000) + 0.6 * svf(noise(len(x)), 2600, 6.0)
+place(gl * np.sin(np.pi * u) ** 1.2, JY['land'] + 0.05, 'the swarm settles: soft glittering swell (into the loop)', -31, 'tex')
 place(chime([1318.5, 1975.5, 2637.0, 3951.1], 1.8, 0.6), JY['retina'] - 0.02, '"retina": warm shimmer', -27, 'accent')
 
 # ---------------------------------------------------------------- ambience by place (cut with the picture)
@@ -183,7 +207,7 @@ def mask(spans, ramp=0.015):
 # inside the gel: a low soft pressure drone with a slow drift (periodic, so it loops)
 gel = circ(lambda y: lp(y, 160, 3), noise(N)) * (1 + 0.3 * A.per(4) + 0.15 * A.per(11, 1.3))
 gel = rmsn(gel) + 0.12 * rmsn(circ(lambda y: bp(y, 600, 1400, 2), noise(N)))
-lab_a, lab_b = OP['pull'] + 0.3, OP['dive'] + 0.5
+lab_a, lab_b = 0.45, OP['dive'] + 0.4
 gelm = mask([(0, CUT3), (CUT4, DUR)])
 gelm *= 1 - 0.8 * A.window(lab_a, lab_b, 0.4) * (t < CUT2)
 gelm[:int(0.02 * SR)] = 1; gelm[-int(0.02 * SR):] = 1

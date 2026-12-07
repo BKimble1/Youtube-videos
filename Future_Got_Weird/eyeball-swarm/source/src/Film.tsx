@@ -6,7 +6,6 @@ import {CompareShot} from './scenes/compare';
 import {OpeningShot} from './scenes/opening';
 import {ClosePass} from './scenes/closePass';
 import {PitcherShot} from './scenes/pitcher';
-import {FieldDial} from './scenes/hud';
 import {Captions} from './Captions';
 
 const Scene: React.FC<{t: number}> = ({t}) => {
@@ -19,7 +18,6 @@ export const FilmFrame: React.FC<{t: number}> = ({t}) => (
   <>
     <Scene t={t} />
     <ClosePass t={t} />
-    <FieldDial t={t} />
   </>
 );
 

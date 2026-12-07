@@ -38,6 +38,16 @@ seam = float(np.abs(Y[0] - Y[-1]).mean())
 json.dump({'frames': n, 'cuts': cuts, 'median_mad': round(float(med), 3), 'loop_seam_mad': round(seam, 3), 'flagged': flag, 'rows': rows}, open(os.path.join(OUT, 'temporal_scan.json'), 'w'), indent=1)
 print('frames', n, 'median change', round(float(med), 2), 'loop seam change', round(seam, 2), '| flagged (not cuts):', [(r['frame'], r['mad']) for r in flag])
 print('cut frames change:', [(r['frame'], r['mad']) for r in rows if r['cut']])
+# 1b. motion in every second: the share of the frame that moves (> 6 levels between consecutive frames), per 1 s window,
+# and its quietest half-second; a held composition shows as a near-zero window
+moving = (d > 6).mean(axis=(1, 2))
+win = []
+for s0 in range(0, n - 1, 30):
+    m = moving[s0:s0 + 30]
+    q = min(float(moving[k:k + 15].mean()) for k in range(s0, max(s0 + 1, min(n - 16, s0 + 16))))
+    win.append({'second': s0 // 30, 'moving_share_mean': round(float(m.mean()), 4), 'quietest_half_second': round(q, 4)})
+json.dump(win, open(os.path.join(OUT, 'motion_per_second.json'), 'w'), indent=1)
+print('motion per second (share of frame moving, quietest 0.5 s):', [(w['second'], w['moving_share_mean'], w['quietest_half_second']) for w in win])
 
 def grab(frames, size):
     cmd = ['ffmpeg', '-v', 'error', '-i', VID, '-vf', f"select='{'+'.join(f'eq(n,{k})' for k in frames)}',scale={size[0]}:{size[1]}:flags=area", '-vsync', '0', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']
@@ -57,7 +67,7 @@ def sheet(frames, size, cols, path, labels=None):
         dr.text((x + 3, y + 2), labels[k] if labels else f'{f} {f / 30:.2f}s', fill=(255, 216, 74))
     S.save(path)
 # 2. phone-size opening (360x640)
-sheet([0, 8, 15, 23, 30, 45, 60, 90, 105, 115, 122, 128, 137, 150, 165, 180, 195], (360, 640), 6, os.path.join(OUT, 'phone_opening.png'))
+sheet([0, 6, 12, 18, 24, 30, 45, 60, 68, 75, 82, 90, 105, 120, 140, 160, 175, 195], (360, 640), 6, os.path.join(OUT, 'phone_opening.png'))
 # 3. muted comparison: matching moments after the field comes on, bare (top) vs coated (bottom)
 f2, f4 = round(cues['FIELD2'] * 30), round(cues['FIELD4'] * 30)
 offs = [0, 10, 20, 30, 40, 50]

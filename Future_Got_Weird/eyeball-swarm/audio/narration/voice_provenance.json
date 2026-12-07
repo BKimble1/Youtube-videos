@@ -41,12 +41,19 @@
   }
  ],
  "download_status": "DOWNLOADED from the flow's signed URLs.",
- "master": {
+ "listening": "Not listened to in real time: this environment has no audio playback. Selection by two ASR models, pitch and level measurements.",
+ "master_v1": {
   "file": "audio/narration/FGW_EYEBALL_SWARM_narration_V1.wav",
   "format": "48 kHz, 24-bit, mono, 26.533 s (the film length)",
   "edits": "none: the take is used sample for sample (no gap shortening, stretch, pitch or gain change); speech starts at frame 0; padded with 1.10 s of silence after 'retina' for the landing, the widen and the close pass into the loop (tools/make_narration.py)",
   "alignment": "audio/narration/master_zipformer.json (sherpa-onnx zipformer word times; tools/align_zipformer.py)",
   "sha256": "8a4440aff1c0f24198bca4d962051a714905a9b77d09fac084cec20382bf83c9"
  },
- "listening": "Not listened to in real time: this environment has no audio playback. Selection by two ASR models, pitch and level measurements."
+ "master": {
+  "file": "audio/narration/FGW_EYEBALL_SWARM_narration_V2.wav",
+  "format": "48 kHz, mono, 25.000 s (the V2 film length)",
+  "edits": "Same take (t1_Nv2E), same words, same delivery: only the silences between sentences are shortened. 8 pauses lose the middle of their silence (1.28 s in total), cross-faded over 5 ms inside digital silence (every cut's peak is below -70 dBFS). No word is cut, stretched, re-pitched or re-gained. Details: audio/narration/pause_edits_V2.json (tools/make_narration.py).",
+  "alignment": "audio/narration/master_zipformer.json (word times re-aligned on the V2 master); ASR check audio/narration/master_V2_asr.json",
+  "sha256": "64385932ba619538ab9a7cc2412093e949184635af61e4c95d7926a61cfb105d"
+ }
 }
