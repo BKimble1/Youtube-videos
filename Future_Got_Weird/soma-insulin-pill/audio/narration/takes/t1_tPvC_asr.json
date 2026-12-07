@@ -1,0 +1,18 @@
+{
+ "zipformer": {
+  "transcript": "THIS PILL WAS DESIGNED TO STAB YOU FROM INSIDE YOUR OWN STOMACH WHEN YOU SWALLOW IT ITS CURVED SHAPE MAKES IT FLIP UPRIGHT JUST LIKE A TORTOISE INSIDE IS A TINY SPRING HELD BACK BY A PIECE OF SUGAR AS MOISTURE IN YOUR STOMACH DISSOLVES THE SUGAR THE SPRING FIRES A NEEDLE INTO YOUR STOMACH LINING BUT THE TIP OF THAT NEEDLE IS MADE OF INSOLENCE SCIENTISTS HAVE ALREADY TESTED IT SUCCESSFULLY IN PIGS SO ONE DAY INSTEAD OF GETTING A SHOT YOU MIGHT JUST SWALLOW THE NEEDLE",
+  "wer": 0.011,
+  "diffs": [
+   [
+    "replace",
+    "insulin",
+    "insolence"
+   ]
+  ]
+ },
+ "whisper": {
+  "transcript": "This pill was designed to stab you from inside your own stomach. When you swallow it, its curved shape makes it flip upright, just like a tortoise. Inside is a tiny spring held back by a piece of sugar. As moisture in your stomach dissolves the sugar, the spring fires a needle into your stomach lining. But the tip of that needle is made of insulin. Scientists have already tested it successfully in pigs. So one day, instead of getting a shot, you might just swallow the needle.",
+  "wer": 0.0,
+  "diffs": []
+ }
+}

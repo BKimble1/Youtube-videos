@@ -1,0 +1,18 @@
+{
+ "provider": "ElevenLabs (connected restricted connector)",
+ "voice": {"name": "Test Voice", "voice_id": "kk5XaSLo2XAw0sKM98zU", "basis": "the channel narrator (BIOSENTER, Eel Escape, Dead Spider, Cyborg Cockroach); confirmed with creative_list_voices on 2026-12-07"},
+ "model_id": "eleven_v4",
+ "settings": "connector defaults, delivery directed with inline tags only (as in recent episodes)",
+ "flow_id": "kKG02iQRJAZAmiBhrawE",
+ "generated_once": "One run of two variations, 2 x 650 credits. No regeneration.",
+ "takes": [
+  {"file": "takes/t1_tPvC.mp3", "generation_id": "tPvCejdWZlfSGb5EC0nu", "duration_s": 25.81, "asr_wer": {"whisper": 0.0, "zipformer": 0.011}, "chosen": true,
+   "why": "stronger 'shot,' (+3.9 dB vs -19 dB in take 2), held 'INSULIN' (0.92 s) with a 0.44 s beat after it, tighter phrasing (0.28 s vs 0.63 s after 'tortoise'), clearer final 'needle.' (-2.1 dB vs -5.9 dB)"},
+  {"file": "takes/t2_Qt4L.mp3", "generation_id": "Qt4LZtycqXS2XgqPtZZf", "duration_s": 25.97, "asr_wer": {"whisper": 0.0, "zipformer": 0.011}, "chosen": false}
+ ],
+ "zipformer_note": "Zipformer hears 'insolence'/'insolent' for 'insulin' in both takes; Whisper hears every word.",
+ "master": {"file": "FGW_SOMA_narration_V1.wav", "format": "48 kHz, 24-bit mono, 27.867 s (836 frames)",
+  "edits": "take used sample for sample; +0.50 s silence inserted at 13.86 s (after 'dissolves the sugar,') and +0.30 s at 16.50 s (after 'stomach lining.'), both inside existing -87 dBFS gaps; 1.45 s tail after the last word",
+  "alignment": "master_zipformer.json (tools/align_zipformer.py)"},
+ "listening": "Not listened to in real time (no audio playback here). Chosen by ASR and level/pitch measurements."
+}
