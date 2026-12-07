@@ -1,0 +1,737 @@
+[
+ {
+  "t": 0.0,
+  "sfx": "injection: helices pouring from the pipette",
+  "level_db": -30,
+  "bus": "tex",
+  "dur": 3.2
+ },
+ {
+  "t": 0.42,
+  "sfx": "close pass catches the light (glint)",
+  "level_db": -32,
+  "bus": "dot",
+  "dur": 0.5
+ },
+ {
+  "t": 3.285,
+  "sfx": "pull back through the eye (whoosh down)",
+  "level_db": -24,
+  "bus": "tex",
+  "dur": 1.475
+ },
+ {
+  "t": 4.54,
+  "sfx": "the whole eye in its dish: soft low landing",
+  "level_db": -18,
+  "bus": "accent",
+  "dur": 1.0
+ },
+ {
+  "t": 4.94,
+  "sfx": "dive back into the gel (whoosh up)",
+  "level_db": -25,
+  "bus": "tex",
+  "dur": 1.23
+ },
+ {
+  "t": 7.0,
+  "sfx": "cut: the bare comparison",
+  "level_db": -27,
+  "bus": "dot",
+  "dur": 0.5
+ },
+ {
+  "t": 8.69,
+  "sfx": "field on: soft rotating hum (bare)",
+  "level_db": -30,
+  "bus": "tex",
+  "dur": 4.81
+ },
+ {
+  "t": 11.295,
+  "sfx": "bare helix: tick 1 (catches)",
+  "level_db": -16,
+  "bus": "accent",
+  "dur": 0.09
+ },
+ {
+  "t": 11.675,
+  "sfx": "bare helix: tick 2 (softer, uneven)",
+  "level_db": -20.152166210034924,
+  "bus": "accent",
+  "dur": 0.09
+ },
+ {
+  "t": 13.4,
+  "sfx": "cut: the pitcher plant (leafy brush)",
+  "level_db": -28,
+  "bus": "tex",
+  "dur": 0.6
+ },
+ {
+  "t": 16.06,
+  "sfx": "ant footfall 1",
+  "level_db": -38.0,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.155,
+  "sfx": "ant footfall 2",
+  "level_db": -36.5,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.25,
+  "sfx": "ant footfall 3",
+  "level_db": -35.0,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.345,
+  "sfx": "ant footfall 4",
+  "level_db": -33.5,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.44,
+  "sfx": "front feet plant on the rim",
+  "level_db": -26,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 16.965,
+  "sfx": "rear feet: one more step",
+  "level_db": -28,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 17.005,
+  "sfx": "front feet slip (wet squeak)",
+  "level_db": -23,
+  "bus": "accent",
+  "dur": 0.2
+ },
+ {
+  "t": 17.035,
+  "sfx": "rear feet: one more step (2)",
+  "level_db": -29,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 17.205,
+  "sfx": "slides over the edge (slick glide down)",
+  "level_db": -21,
+  "bus": "accent",
+  "dur": 0.695
+ },
+ {
+  "t": 17.85,
+  "sfx": "wet glint brightening (rising sparkle)",
+  "level_db": -35,
+  "bus": "dot",
+  "dur": 0.683
+ },
+ {
+  "t": 17.93,
+  "sfx": "faint plip, far down inside",
+  "level_db": -36,
+  "bus": "dot",
+  "dur": 0.21
+ },
+ {
+  "t": 18.523,
+  "sfx": "cut: the rim glint becomes the film highlight",
+  "level_db": -26,
+  "bus": "accent",
+  "dur": 1.2
+ },
+ {
+  "t": 19.46,
+  "sfx": "coating shimmer along the helix",
+  "level_db": -33,
+  "bus": "dot",
+  "dur": 0.8
+ },
+ {
+  "t": 20.42,
+  "sfx": "the same field: the same hum (coated)",
+  "level_db": -30,
+  "bus": "tex",
+  "dur": 3.22
+ },
+ {
+  "t": 20.54,
+  "sfx": "coated helix: one smooth sweep past the fork",
+  "level_db": -16,
+  "bus": "accent",
+  "dur": 1.702
+ },
+ {
+  "t": 22.89,
+  "sfx": "half an hour compressed (rush toward the retina)",
+  "level_db": -23,
+  "bus": "tex",
+  "dur": 1.79
+ },
+ {
+  "t": 22.99,
+  "sfx": "counter tick 1",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.05,
+  "sfx": "counter tick 2",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.111,
+  "sfx": "counter tick 3",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.172,
+  "sfx": "counter tick 4",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.234,
+  "sfx": "counter tick 5",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.297,
+  "sfx": "counter tick 6",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.362,
+  "sfx": "counter tick 7",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.429,
+  "sfx": "counter tick 8",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.499,
+  "sfx": "counter tick 9",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.571,
+  "sfx": "counter tick 10",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.647,
+  "sfx": "counter tick 11",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.727,
+  "sfx": "counter tick 12",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.811,
+  "sfx": "counter tick 13",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.901,
+  "sfx": "counter tick 14",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 23.998,
+  "sfx": "counter tick 15",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.102,
+  "sfx": "counter tick 16",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.215,
+  "sfx": "counter tick 17",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.34,
+  "sfx": "counter tick 18",
+  "level_db": -41,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.51,
+  "sfx": "the hero touches the retina",
+  "level_db": -24,
+  "bus": "accent",
+  "dur": 0.4
+ },
+ {
+  "t": 24.693,
+  "sfx": "swarm docking 1",
+  "level_db": -41.44446321629571,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.732,
+  "sfx": "swarm docking 2",
+  "level_db": -38.04772832839936,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.752,
+  "sfx": "swarm docking 3",
+  "level_db": -38.01336727911186,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.769,
+  "sfx": "swarm docking 4",
+  "level_db": -40.13343185941365,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.801,
+  "sfx": "swarm docking 5",
+  "level_db": -38.33121730912542,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.807,
+  "sfx": "swarm docking 6",
+  "level_db": -41.8723134709896,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.815,
+  "sfx": "swarm docking 7",
+  "level_db": -39.28767824359967,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.82,
+  "sfx": "swarm docking 8",
+  "level_db": -41.59951778630519,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.827,
+  "sfx": "swarm docking 9",
+  "level_db": -41.92542148882424,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.83,
+  "sfx": "swarm docking 10",
+  "level_db": -38.377545809753016,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.834,
+  "sfx": "swarm docking 11",
+  "level_db": -39.8492810610936,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.875,
+  "sfx": "swarm docking 12",
+  "level_db": -39.53589232223423,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.877,
+  "sfx": "swarm docking 13",
+  "level_db": -40.87612157462828,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.88,
+  "sfx": "swarm docking 14",
+  "level_db": -40.826005774873856,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.886,
+  "sfx": "swarm docking 15",
+  "level_db": -40.971902571700156,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.893,
+  "sfx": "swarm docking 16",
+  "level_db": -38.59621890405591,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.914,
+  "sfx": "swarm docking 17",
+  "level_db": -38.87664789952953,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.927,
+  "sfx": "swarm docking 18",
+  "level_db": -40.811140309466204,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.93,
+  "sfx": "swarm docking 19",
+  "level_db": -41.30801768576607,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.948,
+  "sfx": "swarm docking 20",
+  "level_db": -40.87780358756941,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.955,
+  "sfx": "swarm docking 21",
+  "level_db": -38.06320135967178,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.98,
+  "sfx": "swarm docking 22",
+  "level_db": -39.59567613916784,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.993,
+  "sfx": "swarm docking 23",
+  "level_db": -40.625573507399146,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 24.995,
+  "sfx": "swarm docking 24",
+  "level_db": -39.57726249226415,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.011,
+  "sfx": "swarm docking 25",
+  "level_db": -41.710772097556415,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.013,
+  "sfx": "swarm docking 26",
+  "level_db": -39.86545092549888,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.014,
+  "sfx": "swarm docking 27",
+  "level_db": -40.08714652533063,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.015,
+  "sfx": "\"retina\": warm shimmer",
+  "level_db": -27,
+  "bus": "accent",
+  "dur": 1.8
+ },
+ {
+  "t": 25.024,
+  "sfx": "swarm docking 28",
+  "level_db": -39.82905166897318,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.032,
+  "sfx": "swarm docking 29",
+  "level_db": -40.12298787771712,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.048,
+  "sfx": "swarm docking 30",
+  "level_db": -40.04259852688762,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.052,
+  "sfx": "swarm docking 31",
+  "level_db": -40.989994470325314,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.066,
+  "sfx": "swarm docking 32",
+  "level_db": -38.80215154808152,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.075,
+  "sfx": "swarm docking 33",
+  "level_db": -40.826231582894515,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.081,
+  "sfx": "swarm docking 34",
+  "level_db": -38.35514690386156,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.083,
+  "sfx": "swarm docking 35",
+  "level_db": -38.22880445738417,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.084,
+  "sfx": "swarm docking 36",
+  "level_db": -38.72325511681377,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.129,
+  "sfx": "swarm docking 37",
+  "level_db": -39.12577447589844,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.179,
+  "sfx": "swarm docking 38",
+  "level_db": -40.51671617386525,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.198,
+  "sfx": "swarm docking 39",
+  "level_db": -41.2865966144992,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.204,
+  "sfx": "swarm docking 40",
+  "level_db": -38.65545152822034,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.206,
+  "sfx": "swarm docking 41",
+  "level_db": -41.24755690189025,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.207,
+  "sfx": "swarm docking 42",
+  "level_db": -39.31030406486809,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.214,
+  "sfx": "swarm docking 43",
+  "level_db": -39.30877663555795,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.221,
+  "sfx": "swarm docking 44",
+  "level_db": -41.020006007054704,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.224,
+  "sfx": "swarm docking 45",
+  "level_db": -41.44408524715146,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.247,
+  "sfx": "swarm docking 46",
+  "level_db": -41.31985625834605,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.264,
+  "sfx": "swarm docking 47",
+  "level_db": -41.03091525485509,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.269,
+  "sfx": "swarm docking 48",
+  "level_db": -38.81842703201814,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.278,
+  "sfx": "swarm docking 49",
+  "level_db": -39.61026950036213,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.29,
+  "sfx": "swarm docking 50",
+  "level_db": -40.8437390560512,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.292,
+  "sfx": "swarm docking 51",
+  "level_db": -38.01601906105823,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.301,
+  "sfx": "swarm docking 52",
+  "level_db": -39.08167262914582,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.302,
+  "sfx": "swarm docking 53",
+  "level_db": -39.83110180895106,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.325,
+  "sfx": "swarm docking 54",
+  "level_db": -38.91069512170287,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.338,
+  "sfx": "swarm docking 55",
+  "level_db": -40.607841350309734,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.353,
+  "sfx": "swarm docking 56",
+  "level_db": -40.61510258243442,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.359,
+  "sfx": "swarm docking 57",
+  "level_db": -39.173745237038474,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.36,
+  "sfx": "swarm docking 58",
+  "level_db": -41.08532974116152,
+  "bus": "dot",
+  "dur": 0.09
+ },
+ {
+  "t": 25.813,
+  "sfx": "close pass across the lens (wraps the loop)",
+  "level_db": -22,
+  "bus": "tex",
+  "dur": 1.97
+ }
+]

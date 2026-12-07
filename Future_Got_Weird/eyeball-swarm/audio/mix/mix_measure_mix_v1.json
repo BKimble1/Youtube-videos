@@ -1,0 +1,22 @@
+{
+ "name": "mix_v1",
+ "duration_s": 26.533,
+ "integrated_lufs_stereo": -14.0,
+ "true_peak_dbtp_4x": -1.6,
+ "limiter_max_gr_db": -0.64,
+ "voice_peak_limiter_max_gr_db": -1.51,
+ "voice_peak_limiter_ms_active": 2379.9,
+ "voice_lufs_mono": -17.04,
+ "effects_lufs_mono": -36.07,
+ "ambience_lufs_mono": -39.93,
+ "music_lufs_mono": -33.66,
+ "music_under_voice_db": 16.62,
+ "effects_under_voice_db": 19.03,
+ "limiter_min_at_s_and_p1_db": [
+  14.5,
+  -0.27
+ ],
+ "loop_seam_jump": 0.001315,
+ "events": 105,
+ "sha256": "a72549c8b5e1787aa4c789eaab7fd8b0dc8a40fa0a3d7e0b7158dcf44faadb97"
+}

@@ -1,0 +1,52 @@
+{
+ "provider": "ElevenLabs (connected restricted connector)",
+ "voice": {
+  "name": "Test Voice",
+  "voice_id": "kk5XaSLo2XAw0sKM98zU",
+  "basis": "the brief names the ElevenLabs 'Test Voice' (the channel's narrator, same id as the reference episode); confirmed with creative_list_voices"
+ },
+ "model_id": "eleven_v4",
+ "settings": "connector defaults (no stability/similarity overrides); delivery directed with inline tags only",
+ "flow_id": "tUOxCzzRO0aIKgbTRqea",
+ "prompt": "[intrigued, quick] Scientists injected tens of thousands of tiny robots into a pig’s eyeball. [conversational] Each one was shaped like a corkscrew. [casual, pointing it out to a friend] But watch the bare one. [explaining] A magnetic field tries to spin it, [dry] and it just wobbles… in the sticky gel. [brisk, a little playful] So the team borrowed a trick from a plant that eats bugs. Insects slip right off its rim. [confident] Give the corkscrew a coating like that, and the SAME field spins it through the gel. [satisfied, landing it] Within half an hour, the swarm reached the retina.",
+ "prompt_note": "The locked words verbatim (production/NARRATION_LOCKED.txt). Bracket tags direct delivery and are not spoken: 'But watch the bare one' pointed out casually to a friend; 'it just wobbles' dry, with an ellipsis for the beat the brief asks for; 'SAME' in capitals for the lean.",
+ "generated_once": "One run of two variations (the connector default), 2 x 592 credits. No regeneration.",
+ "takes": [
+  {
+   "file": "audio/narration/takes/t1_Nv2E.mp3",
+   "generation_id": "Nv2EJalol64IPvh633nZ",
+   "session_id": "G3m7wQpcpyFP41XCwFQd",
+   "duration_s": 25.63,
+   "sha256": "63516de335b1c6bb6267a4fac77840517eb5a5d42cf5640373b4a16a5195469f",
+   "asr_wer": {
+    "zipformer": 0.037,
+    "whisper": 0.0
+   },
+   "zipformer_note": "zipformer's only differences are homophones ('bear' for 'bare', 'jell' for 'gel'); Whisper hears every word",
+   "chosen": true,
+   "why": "Whisper transcribes it word-perfect; 'same' is held 0.40 s and lifted +5.4 st, the lean the brief asks for; speech starts at 0.02 s (frame one); a clear beat after 'wobbles' (0.20 s) before 'in the sticky gel'. Weakness: that 'in' is quiet (-22 dB re the median word), though both ASR models hear it."
+  },
+  {
+   "file": "audio/narration/takes/t2_O5n4.mp3",
+   "generation_id": "O5n4pic9b5s2OznZPoN0",
+   "session_id": "leYQxrSdlEebw4BwoseI",
+   "duration_s": 25.39,
+   "sha256": "49231aa340f4420d147a903dc40a33e065d35ae6bb99cfa037edaf245ed26a5d",
+   "asr_wer": {
+    "zipformer": 0.037,
+    "whisper": 0.024
+   },
+   "chosen": false,
+   "why_not": "Whisper hears 'trek' for 'trick' (a soft vowel on a key word of the plant line)"
+  }
+ ],
+ "download_status": "DOWNLOADED from the flow's signed URLs.",
+ "master": {
+  "file": "audio/narration/FGW_EYEBALL_SWARM_narration_V1.wav",
+  "format": "48 kHz, 24-bit, mono, 26.533 s (the film length)",
+  "edits": "none: the take is used sample for sample (no gap shortening, stretch, pitch or gain change); speech starts at frame 0; padded with 1.10 s of silence after 'retina' for the landing, the widen and the close pass into the loop (tools/make_narration.py)",
+  "alignment": "audio/narration/master_zipformer.json (sherpa-onnx zipformer word times; tools/align_zipformer.py)",
+  "sha256": "8a4440aff1c0f24198bca4d962051a714905a9b77d09fac084cec20382bf83c9"
+ },
+ "listening": "Not listened to in real time: this environment has no audio playback. Selection by two ASR models, pitch and level measurements."
+}
