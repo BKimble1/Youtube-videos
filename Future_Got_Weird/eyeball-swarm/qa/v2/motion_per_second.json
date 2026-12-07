@@ -1,0 +1,127 @@
+[
+ {
+  "second": 0,
+  "moving_share_mean": 0.1895,
+  "quietest_half_second": 0.17
+ },
+ {
+  "second": 1,
+  "moving_share_mean": 0.1106,
+  "quietest_half_second": 0.0981
+ },
+ {
+  "second": 2,
+  "moving_share_mean": 0.1631,
+  "quietest_half_second": 0.0775
+ },
+ {
+  "second": 3,
+  "moving_share_mean": 0.1061,
+  "quietest_half_second": 0.0951
+ },
+ {
+  "second": 4,
+  "moving_share_mean": 0.0673,
+  "quietest_half_second": 0.0544
+ },
+ {
+  "second": 5,
+  "moving_share_mean": 0.0692,
+  "quietest_half_second": 0.0689
+ },
+ {
+  "second": 6,
+  "moving_share_mean": 0.0654,
+  "quietest_half_second": 0.0539
+ },
+ {
+  "second": 7,
+  "moving_share_mean": 0.0825,
+  "quietest_half_second": 0.0591
+ },
+ {
+  "second": 8,
+  "moving_share_mean": 0.0846,
+  "quietest_half_second": 0.0475
+ },
+ {
+  "second": 9,
+  "moving_share_mean": 0.0493,
+  "quietest_half_second": 0.0389
+ },
+ {
+  "second": 10,
+  "moving_share_mean": 0.1463,
+  "quietest_half_second": 0.1283
+ },
+ {
+  "second": 11,
+  "moving_share_mean": 0.1524,
+  "quietest_half_second": 0.1298
+ },
+ {
+  "second": 12,
+  "moving_share_mean": 0.1541,
+  "quietest_half_second": 0.1195
+ },
+ {
+  "second": 13,
+  "moving_share_mean": 0.2344,
+  "quietest_half_second": 0.1468
+ },
+ {
+  "second": 14,
+  "moving_share_mean": 0.1168,
+  "quietest_half_second": 0.0628
+ },
+ {
+  "second": 15,
+  "moving_share_mean": 0.2505,
+  "quietest_half_second": 0.1233
+ },
+ {
+  "second": 16,
+  "moving_share_mean": 0.1388,
+  "quietest_half_second": 0.0806
+ },
+ {
+  "second": 17,
+  "moving_share_mean": 0.1394,
+  "quietest_half_second": 0.0947
+ },
+ {
+  "second": 18,
+  "moving_share_mean": 0.0953,
+  "quietest_half_second": 0.0919
+ },
+ {
+  "second": 19,
+  "moving_share_mean": 0.0977,
+  "quietest_half_second": 0.05
+ },
+ {
+  "second": 20,
+  "moving_share_mean": 0.0783,
+  "quietest_half_second": 0.0507
+ },
+ {
+  "second": 21,
+  "moving_share_mean": 0.2051,
+  "quietest_half_second": 0.1296
+ },
+ {
+  "second": 22,
+  "moving_share_mean": 0.2254,
+  "quietest_half_second": 0.1078
+ },
+ {
+  "second": 23,
+  "moving_share_mean": 0.1574,
+  "quietest_half_second": 0.1116
+ },
+ {
+  "second": 24,
+  "moving_share_mean": 0.2167,
+  "quietest_half_second": 0.2071
+ }
+]

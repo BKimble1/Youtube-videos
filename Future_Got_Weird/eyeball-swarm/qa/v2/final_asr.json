@@ -1,0 +1,23 @@
+{
+ "zipformer": {
+  "transcript": "SCIENTISTS INJECTED TENS OF THOUSANDS OF TINY ROBOTS INTO A PIG'S EYEBALL EACH ONE WAS SHAPED LIKE A CORKSCREW BUT WATCH THE BARE ONE A MAGNETIC FIELD TRIES TO SPIN IT AND IT JUST WOBBLES IN THE STICKY JELL SO THE TEAM BORROWED A TRICK FROM A PLANT THAT EATS BUGS INSECTS SLIP RIGHT OFF ITS RIM GIVE THE CORKSCREW A COATING LIKE THAT AND THE SAME FIELD SPINS IT THROUGH THE JELL WITHIN HALF AN HOUR THE SWARM REACHED THE RETINA",
+  "wer": 0.024,
+  "diffs": [
+   [
+    "replace",
+    "gel",
+    "jell"
+   ],
+   [
+    "replace",
+    "gel",
+    "jell"
+   ]
+  ]
+ },
+ "whisper": {
+  "transcript": "Scientists injected tens of thousands of tiny robots into a pig's eyeball. Each one was shaped like a corkscrew. But watch the bare one. A magnetic field tries to spin it, and it just wobbles in the sticky gel. So the team borrowed a trick from a plant that eats bugs. Insects slip right off its rim. Give the corkscrew a coating like that, and the same field spins it through the gel. Within half an hour, the swarm reached the retina.",
+  "wer": 0.0,
+  "diffs": []
+ }
+}
