@@ -132,8 +132,9 @@ export const helixItems = (B: Basis, L: Light, p: Pose, o: HelixOpts): Item[] =>
   }
 
   // the full tube
-  const nSeg = Math.round(HX.turns * (Lpx > 700 ? 64 : Lpx > 300 ? 40 : 24));
-  const K = Lpx > 700 ? 20 : Lpx > 300 ? 14 : 9;
+  // fine enough that no facet steps show in a close-up at 4K (device scale 2)
+  const nSeg = Math.round(HX.turns * (Lpx > 700 ? 104 : Lpx > 300 ? 52 : 26));
+  const K = Lpx > 700 ? 30 : Lpx > 300 ? 18 : 10;
   const R = rings(p, nSeg, K);
   const inkW = clamp(Lpx / 260, 0.6, 1) * 2.2;
   const inkC = mix(INK, C.fog, fog * 0.7);
@@ -144,11 +145,12 @@ export const helixItems = (B: Basis, L: Light, p: Pose, o: HelixOpts): Item[] =>
     const sm = (r0.s + r1.s) / 2;
     const cols = sm < NI_END ? C.nickel : bodyCols;
     // the ink: a dark underlay one ink-width wider than the tube, drawn just behind this segment's facets, so a near
-    // strand is outlined where it crosses a far one
+    // strand is outlined where it crosses a far one. Round caps: butt-capped chords leave a wedge gap on the outside of
+    // every bend, which reads as a dashed outline
     {
       const A = proj(B, r0.c), Bq = proj(B, r1.c);
       const w = 2 * Math.max(tubeR(r0.s), tubeR(r1.s)) * ((A.s + Bq.s) / 2) + 2 * inkW;
-      out.push({z: depthOf(B, mul3(add3(r0.c, r1.c), 0.5)) + HX.a * 0.9, d: `M${P2(A)}L${P2(Bq)}`, stroke: inkC, sw: w, cap: 'butt', op});
+      out.push({z: depthOf(B, mul3(add3(r0.c, r1.c), 0.5)) + HX.a * 0.9, d: `M${P2(A)}L${P2(Bq)}`, stroke: inkC, sw: w, cap: 'round', op});
     }
     const face: boolean[] = [];
     for (let k = 0; k < K; k++) {

@@ -10,6 +10,7 @@
 set -euo pipefail
 MIX=${1:?mix name, e.g. mix_v1}
 OUT=$(realpath -m "${2:?output mp4}")
+SMALL=${SMALL:+$(realpath -m "$SMALL")} # resolved before the cd below
 EP="$(cd "$(dirname "$0")/.." && pwd)"
 FR=$(realpath -m "${3:-$EP/source/out/frames_$MIX}")
 TOTAL=$(python3 -c "import json;print(json.load(open('$EP/source/src/data/timeline.json'))['frames'])")
@@ -50,6 +51,6 @@ if [[ -n ${SMALL:-} ]]; then
   ffmpeg -v error -y -framerate 30 -i "$FR/element-%03d.jpeg" -i "$EP/source/public/audio/$MIX.wav" \
     -map 0:v -map 1:a -vf "scale=1080:1920:flags=lanczos" -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p \
     -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart \
-    -c:a aac -b:a 320k -ar 48000 -af apad -t "$LEN" "$(realpath -m "$SMALL")"
+    -c:a aac -b:a 320k -ar 48000 -af apad -t "$LEN" "$SMALL"
   echo "encoded -> $SMALL"
 fi
