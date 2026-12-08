@@ -122,7 +122,8 @@ def check_revision_files(folder, reviews):
 
 def check_final_editorial(folder, video_format, thumbnail):
     require_review_file(folder, "qa/final-editorial.md")
-    if video_format != "long":
+    if video_format == "short":
+        require_review_file(folder, "qa/reference-comparison.jpg")
         return
     candidates = {
         digest(require_review_file(folder, f"qa/thumbnail-{index:02}.jpg"))
