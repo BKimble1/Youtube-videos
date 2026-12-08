@@ -17,3 +17,12 @@ REPLACEMENTS = {
 def slot_key(day):
     replacement = REPLACEMENTS.get(day)
     return f"{day}-r{replacement['revision']}" if replacement else day
+
+
+# The two Shorts traded dates. Their original slot IDs still identify the exact
+# encrypted packages and YouTube upload claims.
+RELEASE_DATES = {"2026-12-08": "2026-12-10", "2026-12-10": "2026-12-08"}
+
+
+def release_day(day):
+    return RELEASE_DATES.get(day, day)

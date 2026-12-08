@@ -16,7 +16,7 @@ from googleapiclient.http import MediaFileUpload
 from nacl.public import PrivateKey, SealedBox
 
 from package import CHANNEL, OUTBOX, check_brief, digest, require
-from revisions import REPLACEMENTS, slot_key
+from revisions import REPLACEMENTS, release_day, slot_key
 
 EAST = ZoneInfo("America/New_York")
 SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]
@@ -111,7 +111,7 @@ def note(message):
 def release(yt,box,items,tags,day,sha,now):
     if ("done",day) in tags:
         return
-    slot=date.fromisoformat(day)
+    slot=date.fromisoformat(release_day(day))
     b=json.loads(asset(box,sha,day,"release.sealed"))
     require(b["day"]==day,"Date mismatch")
     fmt=check_brief(b)
@@ -167,7 +167,7 @@ def release(yt,box,items,tags,day,sha,now):
         target=datetime.combine(slot,time(18),EAST)
         if status.get("publishAt") and datetime.fromisoformat(status["publishAt"].replace("Z","+00:00"))==target:
             require(now <= target+timedelta(minutes=45),"Scheduled release is overdue but still private; inspect channel or API restrictions")
-            note(day+" scheduled for 6 p.m. Eastern.")
+            note(release_day(day)+" scheduled for 6 p.m. Eastern (production slot "+day+").")
             return
         target_status={"selfDeclaredMadeForKids":b["made_for_kids"],"containsSyntheticMedia":b["contains_synthetic_media"]}
         if target>now:
@@ -198,7 +198,11 @@ def release(yt,box,items,tags,day,sha,now):
 def main():
     now=datetime.now(EAST)
     records,tags=discover()
-    pending=[day for day in sorted(records) if now.date()-timedelta(days=7)<=date.fromisoformat(day)<=now.date()+timedelta(days=3) and ("done",day) not in tags]
+    pending = [
+        day for day in sorted(records, key=release_day)
+        if now.date()-timedelta(days=7) <= date.fromisoformat(release_day(day)) <= now.date()+timedelta(days=3)
+        and ("done",day) not in tags
+    ]
     if not pending:
         note("No pending releases in the delivery window.")
         return
