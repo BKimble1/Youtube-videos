@@ -8,6 +8,7 @@ import sys
 import tempfile
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
+from time import monotonic, sleep
 from zoneinfo import ZoneInfo
 
 from google.oauth2.credentials import Credentials
@@ -22,6 +23,7 @@ EAST = ZoneInfo("America/New_York")
 SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]
 DAY = r"\d{4}-\d{2}-\d{2}"
 SLOT = "(" + DAY + r")(?:-r[1-9]\d*)?"
+UPLOAD_FAILURES = {"deleted", "rejected", "failed"}
 
 
 def git(*args):
@@ -108,6 +110,21 @@ def note(message):
             out.write(message+"\n\n")
 
 
+def wait_for_processing(yt, video_id, timeout=180):
+    deadline = monotonic() + timeout
+    while True:
+        items = yt.videos().list(part="status", id=video_id).execute()["items"]
+        if items:
+            status = items[0]["status"]
+            stage = status.get("uploadStatus")
+            if stage == "processed" or stage in UPLOAD_FAILURES:
+                return items[0]
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            return None
+        sleep(min(10, remaining))
+
+
 def release(yt,box,items,tags,day,sha,now):
     if ("done",day) in tags:
         return
@@ -154,10 +171,15 @@ def release(yt,box,items,tags,day,sha,now):
             while result is None:
                 _,result=request.next_chunk(num_retries=3)
             require(result.get("id"),"Upload returned no ID")
-            note(day+" uploaded privately; processing will be checked on the next poll.")
+            note(day+" uploaded privately. Waiting briefly for YouTube processing.")
+        video=wait_for_processing(yt,result["id"])
+        if not video:
+            note(day+" still processing. The next publisher run will recheck it.")
             return
+        now=datetime.now(EAST)
+        require(slot>=now.date(),"Missed slot while processing; preserve the cut for deliberate rescheduling")
     status=video["status"]
-    require(status.get("uploadStatus") not in ("deleted","rejected","failed"),"YouTube rejected or failed this upload")
+    require(status.get("uploadStatus") not in UPLOAD_FAILURES,"YouTube rejected or failed this upload")
     if status["privacyStatus"]!="public":
         if status.get("uploadStatus")!="processed":
             note(day+" waiting for YouTube processing.")
@@ -185,8 +207,9 @@ def release(yt,box,items,tags,day,sha,now):
             require(confirmed.get("publishAt") and datetime.fromisoformat(confirmed["publishAt"].replace("Z","+00:00"))==target,"YouTube did not confirm the requested schedule")
         else:
             require(confirmed.get("privacyStatus")=="public","YouTube retained private visibility; check project/channel eligibility")
-        note(day+" release request accepted; public status will be checked again.")
-        return
+        if target>now:
+            note(release_day(day)+" scheduled for 6 p.m. Eastern.")
+            return
     video_id=video["id"]
     link="https://www.youtube.com/watch?v="+video_id
     if b["made_for_kids"] or status.get("madeForKids"):
