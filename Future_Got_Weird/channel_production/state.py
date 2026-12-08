@@ -14,7 +14,7 @@ from datetime import date
 from pathlib import Path
 from nacl.secret import SecretBox
 
-from package import BLOCK, OUTBOX, pack, require
+from package import BLOCK, OUTBOX, digest, pack, require
 from revisions import REPLACEMENTS, slot_key
 
 LEASE = 2 * 3600
@@ -103,6 +103,7 @@ def require_review_file(folder, relative_path):
         path.is_relative_to(folder.resolve()) and path.is_file() and path.stat().st_size > 0,
         "Missing or invalid review file: " + relative_path,
     )
+    return path
 
 
 def check_revision_files(folder, reviews):
@@ -117,6 +118,21 @@ def check_revision_files(folder, reviews):
                 and reviews[index + 1]["render_sha256"] != review["render_sha256"],
                 f"Revision after pass {index + 1} requires a changed render",
             )
+
+
+def check_final_editorial(folder, video_format, thumbnail):
+    require_review_file(folder, "qa/final-editorial.md")
+    if video_format != "long":
+        return
+    candidates = {
+        digest(require_review_file(folder, f"qa/thumbnail-{index:02}.jpg"))
+        for index in range(1, 4)
+    }
+    require(len(candidates) == 3, "Save three distinct thumbnail candidates")
+    require(
+        thumbnail and thumbnail.is_file() and digest(thumbnail) in candidates,
+        "The upload thumbnail must match one of the reviewed candidates",
+    )
 
 
 def main():
@@ -189,6 +205,7 @@ def main():
         require(b["final_sha256"] != state.get("original_sha256"),"Replacement must differ from the original master")
         require(state.get("stage")=="package" and state.get("has_checkpoint"),"Save the final source and evidence before queueing")
         check_revision_files(a.folder, b["reviews"])
+        check_final_editorial(a.folder, b["format"], a.thumbnail)
         with tempfile.TemporaryDirectory() as tmp:
             dest=pack(b,a.movie,a.thumbnail,Path(tmp),os.environ["FGW_PUBLIC_KEY"])
             for f in dest.iterdir():
