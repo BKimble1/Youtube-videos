@@ -16,10 +16,12 @@ from googleapiclient.http import MediaFileUpload
 from nacl.public import PrivateKey, SealedBox
 
 from package import CHANNEL, OUTBOX, check_brief, digest, require
+from revisions import REPLACEMENTS, slot_key
 
 EAST = ZoneInfo("America/New_York")
 SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]
 DAY = r"\d{4}-\d{2}-\d{2}"
+SLOT = "(" + DAY + r")(?:-r[1-9]\d*)?"
 
 
 def git(*args):
@@ -33,16 +35,16 @@ def discover():
         "+refs/tags/fgw-*:refs/tags/fgw-*")
     records = {}
     for line in git("for-each-ref","--format=%(objectname) %(subject)","refs/remotes/fgw-source").decode().splitlines():
-        m = re.fullmatch(r"([0-9a-f]{40}) FGW READY (" + DAY + ")",line)
-        if m:
-            records.setdefault(m[2],set()).add(m[1])
+        m = re.fullmatch(r"([0-9a-f]{40}) FGW READY (" + SLOT + ")",line)
+        if m and m[2] == slot_key(m[3]):
+            records.setdefault(m[3],set()).add(m[1])
     tags = {}
     for line in git("for-each-ref","--format=%(refname:short) %(objectname)","refs/tags/fgw-*").decode().splitlines():
-        m = re.fullmatch(r"fgw-(upload|thumb|comment|done)-(" + DAY + r") ([0-9a-f]{40})", line)
-        if m:
-            tags[m[1],m[2]] = m[3]
+        m = re.fullmatch(r"fgw-(upload|thumb|comment|done)-(" + SLOT + r") ([0-9a-f]{40})", line)
+        if m and m[2] == slot_key(m[3]):
+            tags[m[1],m[3]] = m[4]
             if m[1] == "upload":
-                records.setdefault(m[2],set()).add(m[3])
+                records.setdefault(m[3],set()).add(m[4])
     return records,tags
 
 
@@ -50,7 +52,7 @@ def claim(tags,kind,day,sha):
     if (kind,day) in tags:
         require(tags[kind,day] == sha, "Claim points to a different cut")
         return False
-    git("push","--quiet","origin",sha+":refs/tags/fgw-"+kind+"-"+day)
+    git("push","--quiet","origin",sha+":refs/tags/fgw-"+kind+"-"+slot_key(day))
     tags[kind,day] = sha
     return True
 
@@ -113,7 +115,14 @@ def release(yt,box,items,tags,day,sha,now):
     b=json.loads(asset(box,sha,day,"release.sealed"))
     require(b["day"]==day,"Date mismatch")
     fmt=check_brief(b)
-    marker="fgw-slot-"+day
+    marker="fgw-slot-"+slot_key(day)
+    replacement=REPLACEMENTS.get(day)
+    prior=next((v for v in items if replacement and v["id"]==replacement["previous_video_id"]),None)
+    if prior:
+        require(
+            prior["status"]["privacyStatus"]=="private" and not prior["status"].get("publishAt"),
+            "The earlier upload must be private and unscheduled before its replacement can go out",
+        )
     matches=[v for v in items if marker in v["snippet"].get("tags",[])]
     require(len(matches)<=1,"Multiple matching videos; reconcile in Studio")
     video=matches[0] if matches else None
@@ -122,7 +131,7 @@ def release(yt,box,items,tags,day,sha,now):
         require(not occupied,"Another video already occupies this release date")
         require(slot>=now.date(),"Missed slot; preserve the cut for deliberate rescheduling")
     if not video:
-        require(not any(v["snippet"]["title"].strip().casefold()==b["title"].strip().casefold() for v in items),"Matching title already exists")
+        require(not any(v["snippet"]["title"].strip().casefold()==b["title"].strip().casefold() for v in items if v is not prior),"Matching title already exists")
         require(("upload",day) not in tags,"Upload previously started; reconcile in Studio before restarting")
         with tempfile.TemporaryDirectory() as tmp:
             movie=Path(tmp)/"master.mp4"
