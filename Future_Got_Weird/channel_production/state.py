@@ -15,6 +15,7 @@ from pathlib import Path
 from nacl.secret import SecretBox
 
 from package import BLOCK, OUTBOX, pack, require
+from revisions import REPLACEMENTS, slot_key
 
 LEASE = 2 * 3600
 SKIP = {".git","node_modules",".venv","__pycache__",".cache",".chrome","out"}
@@ -130,10 +131,12 @@ def main():
     p.add_argument("--thumbnail",type=Path)
     a=p.parse_args()
     day=a.day.isoformat()
-    ref="refs/heads/claude/fgw-slot-"+day
+    slot=slot_key(day)
+    ref="refs/heads/claude/fgw-slot-"+slot
     head,state=snapshot(ref)
     if a.action=="status":
-        report={"stage":state.get("stage","empty"),"busy":state.get("until",0)>time.time(),"ready":bool(state.get("ready"))}
+        default_stage = "revision_pending" if day in REPLACEMENTS else "empty"
+        report={"stage":state.get("stage",default_stage),"busy":state.get("until",0)>time.time(),"ready":bool(state.get("ready"))}
         if a.editorial and state.get("editorial"):
             report["editorial"]=json.loads(checkpoint_box().decrypt(read_file(head,"editorial.sealed")))
         print(json.dumps(report))
@@ -153,8 +156,14 @@ def main():
             return
         require(not any(a.folder.iterdir()),"Use an empty episode directory")
         token=secrets.token_hex(20)
-        # Restore before claiming; if interrupted here no lease has been taken.
-        if state.get("has_checkpoint"):
+        # Seed a new revision from the original editable checkpoint.
+        if head is None and day in REPLACEMENTS:
+            head,state=snapshot("refs/heads/claude/fgw-slot-"+day)
+            require(state.get("ready") and state.get("has_checkpoint"),"Original ready checkpoint is unavailable")
+            restore(checkpoint_box(),head,a.folder)
+            original=json.loads((a.folder/"brief.json").read_text(encoding="utf-8"))
+            state.update(ready=False,stage="revision_pending",original_sha256=original["final_sha256"])
+        elif state.get("has_checkpoint"):
             restore(checkpoint_box(),head,a.folder)
         state.update(lease=token,until=now+LEASE)
         commit(ref,head,state,{},"FGW claim "+day)
@@ -177,6 +186,7 @@ def main():
         require(a.brief and a.movie,"Provide brief and master")
         b=json.loads(a.brief.read_text(encoding="utf-8"))
         require(b["day"]==day,"Brief is for another date")
+        require(b["final_sha256"] != state.get("original_sha256"),"Replacement must differ from the original master")
         require(state.get("stage")=="package" and state.get("has_checkpoint"),"Save the final source and evidence before queueing")
         check_revision_files(a.folder, b["reviews"])
         with tempfile.TemporaryDirectory() as tmp:
@@ -184,7 +194,7 @@ def main():
             for f in dest.iterdir():
                 additions[OUTBOX+"/"+day+"/"+f.name]=git("hash-object","-w","--no-filters",str(f)).decode().strip()
         state.update(ready=True,stage="ready")
-        message="FGW READY "+day
+        message="FGW READY "+slot
     state["until"]=0 if a.action in ("yield","ready") else now+LEASE
     commit(ref,head,state,additions,message)
     print(message)
