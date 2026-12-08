@@ -1,6 +1,9 @@
 name: FGW channel delivery
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'Future_Got_Weird/channel_production/revisions.py'
   schedule:
     - cron: '12,42 * * * *'
 permissions:
