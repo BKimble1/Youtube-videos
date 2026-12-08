@@ -1,0 +1,216 @@
+"""Trusted publisher. Read encrypted data at an exact git object; never run episode code."""
+import base64
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from datetime import date, datetime, time, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+from nacl.public import PrivateKey, SealedBox
+
+from package import CHANNEL, OUTBOX, check_brief, digest, require
+
+EAST = ZoneInfo("America/New_York")
+SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]
+DAY = r"\d{4}-\d{2}-\d{2}"
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+
+def discover():
+    # Fetch new branch tips and claim tags without their trees or large episode blobs.
+    git("fetch","--quiet","--depth=1","--filter=tree:0","origin",
+        "+refs/heads/claude/fgw-slot-*:refs/remotes/fgw-source/*",
+        "+refs/tags/fgw-*:refs/tags/fgw-*")
+    records = {}
+    for line in git("for-each-ref","--format=%(objectname) %(subject)","refs/remotes/fgw-source").decode().splitlines():
+        m = re.fullmatch(r"([0-9a-f]{40}) FGW READY (" + DAY + ")",line)
+        if m:
+            records.setdefault(m[2],set()).add(m[1])
+    tags = {}
+    for line in git("for-each-ref","--format=%(refname:short) %(objectname)","refs/tags/fgw-*").decode().splitlines():
+        m = re.fullmatch(r"fgw-(upload|thumb|comment|done)-(" + DAY + r") ([0-9a-f]{40})", line)
+        if m:
+            tags[m[1],m[2]] = m[3]
+            if m[1] == "upload":
+                records.setdefault(m[2],set()).add(m[3])
+    return records,tags
+
+
+def claim(tags,kind,day,sha):
+    if (kind,day) in tags:
+        require(tags[kind,day] == sha, "Claim points to a different cut")
+        return False
+    git("push","--quiet","origin",sha+":refs/tags/fgw-"+kind+"-"+day)
+    tags[kind,day] = sha
+    return True
+
+
+def asset(box,sha,day,name):
+    return box.decrypt(git("show",sha+":"+OUTBOX+"/"+day+"/"+name))
+
+
+def youtube():
+    secret = json.loads(os.environ["FGW_YOUTUBE_OAUTH"])
+    return build("youtube","v3",credentials=Credentials.from_authorized_user_info(secret, SCOPES),cache_discovery=False)
+
+
+def inventory(yt):
+    owned = yt.channels().list(part="id,contentDetails",mine=True).execute()["items"]
+    require([c["id"] for c in owned] == [CHANNEL], "OAuth must select exactly the Future Got Weird channel")
+    playlist = owned[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    items, token = [],None
+    while True:
+        page = yt.playlistItems().list(part="contentDetails",playlistId=playlist,maxResults=50,pageToken=token).execute()
+        ids = [v["contentDetails"]["videoId"] for v in page["items"]]
+        if ids:
+            items.extend(yt.videos().list(part="snippet,status",id=",".join(ids)).execute()["items"])
+        token=page.get("nextPageToken")
+        if not token:
+            return items
+
+
+def same_comment(yt,video_id,body):
+    token = None
+    while True:
+        page=yt.commentThreads().list(part="snippet",videoId=video_id,textFormat="plainText",maxResults=100,pageToken=token).execute()
+        for thread in page["items"]:
+            c=thread["snippet"]["topLevelComment"]
+            s=c["snippet"]
+            if s.get("authorChannelId",{}).get("value")==CHANNEL and (s.get("textOriginal") or s.get("textDisplay"))==body:
+                return c["id"]
+        token=page.get("nextPageToken")
+        if not token:
+            return None
+
+
+def release_date(video):
+    status=video["status"]
+    stamp=status.get("publishAt") or (video["snippet"]["publishedAt"] if status["privacyStatus"]=="public" else None)
+    return datetime.fromisoformat(stamp.replace("Z","+00:00")).astimezone(EAST).date() if stamp else None
+
+
+def note(message):
+    print(message,flush=True)
+    if f := os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(f,"a",encoding="utf-8") as out:
+            out.write(message+"\n\n")
+
+
+def release(yt,box,items,tags,day,sha,now):
+    if ("done",day) in tags:
+        return
+    slot=date.fromisoformat(day)
+    b=json.loads(asset(box,sha,day,"release.sealed"))
+    require(b["day"]==day,"Date mismatch")
+    fmt=check_brief(b)
+    marker="fgw-slot-"+day
+    matches=[v for v in items if marker in v["snippet"].get("tags",[])]
+    require(len(matches)<=1,"Multiple matching videos; reconcile in Studio")
+    video=matches[0] if matches else None
+    if not video or video["status"]["privacyStatus"]!="public":
+        occupied=any(release_date(v)==slot and (not video or v["id"]!=video["id"]) for v in items)
+        require(not occupied,"Another video already occupies this release date")
+        require(slot>=now.date(),"Missed slot; preserve the cut for deliberate rescheduling")
+    if not video:
+        require(not any(v["snippet"]["title"].strip().casefold()==b["title"].strip().casefold() for v in items),"Matching title already exists")
+        require(("upload",day) not in tags,"Upload previously started; reconcile in Studio before restarting")
+        with tempfile.TemporaryDirectory() as tmp:
+            movie=Path(tmp)/"master.mp4"
+            require(isinstance(b["chunks"],int) and 0<b["chunks"]<=4096,"Bad chunk count")
+            with movie.open("wb") as out:
+                for i in range(b["chunks"]):
+                    out.write(asset(box,sha,day,f"media-{i:05}.sealed"))
+            require(digest(movie)==b["final_sha256"],"Restored master differs from reviewed master")
+            payload={"snippet":{"title":b["title"],"description":b["description"],"categoryId":"28","tags":[marker]},
+                     "status":{"privacyStatus":"private","selfDeclaredMadeForKids":b["made_for_kids"],"containsSyntheticMedia":b["contains_synthetic_media"]}}
+            request=yt.videos().insert(part="snippet,status",body=payload,media_body=MediaFileUpload(str(movie),mimetype="video/mp4",chunksize=8*1024*1024,resumable=True))
+            claim(tags,"upload",day,sha)
+            result=None
+            while result is None:
+                _,result=request.next_chunk(num_retries=3)
+            require(result.get("id"),"Upload returned no ID")
+            note(day+" uploaded privately; processing will be checked on the next poll.")
+            return
+    status=video["status"]
+    require(status.get("uploadStatus") not in ("deleted","rejected","failed"),"YouTube rejected or failed this upload")
+    if status["privacyStatus"]!="public":
+        if status.get("uploadStatus")!="processed":
+            note(day+" waiting for YouTube processing.")
+            return
+        if fmt=="long" and ("thumb",day) not in tags:
+            with tempfile.TemporaryDirectory() as tmp:
+                thumb=Path(tmp)/"thumb.jpg"
+                thumb.write_bytes(asset(box,sha,day,"thumb.sealed"))
+                require(digest(thumb)==b["thumb_sha256"],"Thumbnail mismatch")
+                result=yt.thumbnails().set(videoId=video["id"],media_body=MediaFileUpload(str(thumb),mimetype="image/jpeg")).execute()
+                require(result.get("items"),"YouTube did not confirm thumbnail")
+            claim(tags,"thumb",day,sha)
+        target=datetime.combine(slot,time(18),EAST)
+        if status.get("publishAt") and datetime.fromisoformat(status["publishAt"].replace("Z","+00:00"))==target:
+            require(now <= target+timedelta(minutes=45),"Scheduled release is overdue but still private; inspect channel or API restrictions")
+            note(day+" scheduled for 6 p.m. Eastern.")
+            return
+        target_status={"selfDeclaredMadeForKids":b["made_for_kids"],"containsSyntheticMedia":b["contains_synthetic_media"]}
+        if target>now:
+            target_status.update(privacyStatus="private",publishAt=target.astimezone(timezone.utc).isoformat())
+        else:
+            target_status.update(privacyStatus="public")
+        confirmed=yt.videos().update(part="status",body={"id":video["id"],"status":target_status}).execute()["status"]
+        if target>now:
+            require(confirmed.get("publishAt") and datetime.fromisoformat(confirmed["publishAt"].replace("Z","+00:00"))==target,"YouTube did not confirm the requested schedule")
+        else:
+            require(confirmed.get("privacyStatus")=="public","YouTube retained private visibility; check project/channel eligibility")
+        note(day+" release request accepted; public status will be checked again.")
+        return
+    video_id=video["id"]
+    link="https://www.youtube.com/watch?v="+video_id
+    if b["made_for_kids"] or status.get("madeForKids"):
+        note(day+" live. Comments unavailable on this episode. "+link)
+    else:
+        cid=same_comment(yt,video_id,b["comment"])
+        if not cid:
+            require(claim(tags,"comment",day,sha),"Prior comment request is unresolved; check moderation before retrying")
+            result=yt.commentThreads().insert(part="snippet",body={"snippet":{"channelId":CHANNEL,"videoId":video_id,"topLevelComment":{"snippet":{"textOriginal":b["comment"]}}}}).execute()
+            cid=result["snippet"]["topLevelComment"]["id"]
+        note(day+" live. Creator comment posted; Pin pending in Studio. "+link+"&lc="+cid)
+    claim(tags,"done",day,sha)
+
+
+def main():
+    now=datetime.now(EAST)
+    records,tags=discover()
+    pending=[day for day in sorted(records) if now.date()-timedelta(days=7)<=date.fromisoformat(day)<=now.date()+timedelta(days=3) and ("done",day) not in tags]
+    if not pending:
+        note("No pending releases in the delivery window.")
+        return
+    yt=youtube()
+    items=inventory(yt)
+    box=SealedBox(PrivateKey(base64.b64decode(os.environ["FGW_DELIVERY_KEY"],validate=True)))
+    failures=0
+    for day in pending:
+        try:
+            candidates=records[day]
+            require(len(candidates)==1,"Conflicting ready cuts for the same date")
+            release(yt,box,items,tags,day,next(iter(candidates)),now)
+        except Exception as exc:
+            # Never log raw HTTP upload URLs, tokens, response bodies or private IDs.
+            msg=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+            if hasattr(exc,"resp"):
+                msg+=" HTTP "+str(exc.resp.status)+" "+",".join(str(x.get("reason","")) for x in getattr(exc,"error_details",[]) if isinstance(x,dict))
+            note(f"{day} needs attention: {msg}")
+            failures+=1
+    sys.exit(bool(failures))
+
+
+if __name__=="__main__":
+    main()

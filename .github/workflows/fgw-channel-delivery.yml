@@ -1,0 +1,29 @@
+name: FGW channel delivery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '12,42 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: fgw-channel-delivery
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: ${{ vars.FGW_DELIVERY_ENABLED == 'yes' && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+          sparse-checkout: Future_Got_Weird/channel_production
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q -r Future_Got_Weird/channel_production/requirements.txt
+      - run: python Future_Got_Weird/channel_production/publish.py
+        env:
+          FGW_YOUTUBE_OAUTH: ${{ secrets.FGW_YOUTUBE_OAUTH }}
+          FGW_DELIVERY_KEY: ${{ secrets.FGW_DELIVERY_KEY }}

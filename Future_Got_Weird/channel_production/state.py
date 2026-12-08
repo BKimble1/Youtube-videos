@@ -1,0 +1,178 @@
+"""Crash recovery on one compare-and-swap Git branch per Eastern release date."""
+import argparse
+import base64
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import subprocess
+import tempfile
+import time
+from datetime import date
+from pathlib import Path
+from nacl.secret import SecretBox
+
+from package import BLOCK, OUTBOX, pack, require
+
+LEASE = 2 * 3600
+SKIP = {".git","node_modules",".venv","__pycache__",".cache",".chrome","out"}
+
+
+def git(*args, data=None, env=None):
+    return subprocess.check_output(["git",*args],input=data,env=env)
+
+
+def read_file(head, path):
+    return git("show",head+":"+path)
+
+
+def snapshot(ref):
+    lines=git("ls-remote","--heads","origin",ref).decode().splitlines()
+    if not lines:
+        return None,{}
+    git("fetch","--quiet","--no-tags","--depth=1","--filter=blob:none","origin",ref)
+    head=git("rev-parse","FETCH_HEAD").decode().strip()
+    return head,json.loads(read_file(head,"state.json"))
+
+
+def commit(ref, head, state, entries, message):
+    with tempfile.TemporaryDirectory() as tmp:
+        env=dict(os.environ,GIT_INDEX_FILE=tmp+"/index",GIT_AUTHOR_NAME="FGW production",GIT_COMMITTER_NAME="FGW production",
+                 GIT_AUTHOR_EMAIL="fgw@users.noreply.github.com",GIT_COMMITTER_EMAIL="fgw@users.noreply.github.com")
+        if head:
+            git("read-tree",head,env=env)
+        entries["state.json"]=git("hash-object","-w","--stdin",data=json.dumps(state).encode()).decode().strip()
+        rows="".join("100644 "+sha+"\t"+name+"\n" for name,sha in entries.items())
+        git("update-index","--add","--index-info",data=rows.encode(),env=env)
+        tree=git("write-tree",env=env).decode().strip()
+        parent=["-p",head] if head else []
+        new=git("commit-tree",tree,*parent,"-m",message,env=env).decode().strip()
+        # Initial competing creates and stale descendants are rejected by Git.
+        git("push","--quiet","origin",new+":"+ref)
+        return new
+
+
+def put(data):
+    return git("hash-object","-w","--stdin",data=data).decode().strip()
+
+
+def tracked(box, head, folder):
+    rows, additions={},{}
+    known=set(git("ls-tree","-r","--name-only",head,"objects").decode().splitlines()) if head else set()
+    for base, dirs, files in os.walk(folder):
+        dirs[:]=sorted(d for d in dirs if d not in SKIP and not d.startswith(".") and not (Path(base)/d).is_symlink())
+        for name in sorted(files):
+            path=Path(base)/name
+            if name.startswith(".") or path.is_symlink() or not path.is_file():
+                continue
+            rel=path.relative_to(folder).as_posix()
+            chunks=[]
+            with path.open("rb") as f:
+                while block:=f.read(BLOCK):
+                    key="objects/"+hmac.new(bytes(box),block,hashlib.sha256).hexdigest()+".sealed"
+                    if key not in known and key not in additions:
+                        additions[key]=put(bytes(box.encrypt(block)))
+                    chunks.append(key)
+            rows[rel]=chunks
+    require(bool(rows),"Checkpoint directory is empty")
+    additions["checkpoint.sealed"]=put(bytes(box.encrypt(json.dumps(rows).encode())))
+    return additions
+
+
+def restore(box,head,folder):
+    require(not any(folder.iterdir()),"Restore into an empty directory to preserve local edits")
+    rows=json.loads(box.decrypt(read_file(head,"checkpoint.sealed")))
+    for rel, chunks in rows.items():
+        p=(folder/rel).resolve()
+        require(p.is_relative_to(folder.resolve()) and not Path(rel).is_absolute(),"Invalid checkpoint path")
+        p.parent.mkdir(parents=True,exist_ok=True)
+        with p.open("wb") as out:
+            for key in chunks:
+                require(re.fullmatch(r"objects/[0-9a-f]{64}\.sealed",key),"Invalid chunk")
+                block=box.decrypt(read_file(head,key))
+                require(hmac.new(bytes(box),block,hashlib.sha256).hexdigest() in key,"Checkpoint hash mismatch")
+                out.write(block)
+
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("action",choices=["status","export","claim","save","renew","yield","ready"])
+    p.add_argument("day",type=date.fromisoformat)
+    p.add_argument("folder",nargs="?",type=Path)
+    p.add_argument("--stage",choices=["topic","script","voice_requested","voice","storyboard","render","review","package"])
+    p.add_argument("--editorial",action="store_true")
+    p.add_argument("--brief",type=Path)
+    p.add_argument("--movie",type=Path)
+    p.add_argument("--thumbnail",type=Path)
+    a=p.parse_args()
+    day=a.day.isoformat()
+    ref="refs/heads/claude/fgw-slot-"+day
+    head,state=snapshot(ref)
+    if a.action=="status":
+        report={"stage":state.get("stage","empty"),"busy":state.get("until",0)>time.time(),"ready":bool(state.get("ready"))}
+        if a.editorial and state.get("editorial"):
+            report["editorial"]=json.loads(checkpoint_box().decrypt(read_file(head,"editorial.sealed")))
+        print(json.dumps(report))
+        return
+    require(a.folder is not None,"Specify a dedicated episode workspace")
+    a.folder.mkdir(parents=True,exist_ok=True)
+    leasefile=a.folder/".fgw-lease"
+    now=int(time.time())
+    if a.action=="export":
+        require(state.get("has_checkpoint"),"No durable checkpoint")
+        restore(checkpoint_box(),head,a.folder)
+        print("RESTORED read-only snapshot")
+        return
+    if a.action=="claim":
+        if state.get("ready") or state.get("until",0)>now:
+            print("READY" if state.get("ready") else "BUSY")
+            return
+        require(not any(a.folder.iterdir()),"Use an empty episode directory")
+        token=secrets.token_hex(20)
+        # Restore before claiming; if interrupted here no lease has been taken.
+        if state.get("has_checkpoint"):
+            restore(checkpoint_box(),head,a.folder)
+        state.update(lease=token,until=now+LEASE)
+        commit(ref,head,state,{},"FGW claim "+day)
+        leasefile.write_text(token,encoding="ascii")
+        print("CLAIMED",state.get("stage","empty"))
+        return
+    require(not state.get("ready") and leasefile.is_file() and leasefile.read_text()==state.get("lease"),"Lease belongs to another run")
+    additions={}
+    message="FGW "+a.action+" "+day
+    if a.action in ("save","yield"):
+        require(bool(a.stage),"Name the last completed stage")
+        additions=tracked(checkpoint_box(),head,a.folder)
+        editorial=a.folder/"editorial.json"
+        if editorial.is_file():
+            info=json.loads(editorial.read_text(encoding="utf-8"))
+            additions["editorial.sealed"]=put(bytes(checkpoint_box().encrypt(json.dumps(info).encode())))
+            state["editorial"]=True
+        state.update(stage=a.stage,has_checkpoint=True)
+    if a.action=="ready":
+        require(a.brief and a.movie,"Provide brief and master")
+        b=json.loads(a.brief.read_text(encoding="utf-8"))
+        require(b["day"]==day,"Brief is for another date")
+        require(state.get("stage")=="package" and state.get("has_checkpoint"),"Save the final source and evidence before queueing")
+        for review in b["reviews"]:
+            evidence=(a.folder/review["evidence"]).resolve()
+            require(evidence.is_relative_to(a.folder.resolve()) and evidence.is_file() and evidence.stat().st_size>0,"Missing review evidence")
+        with tempfile.TemporaryDirectory() as tmp:
+            dest=pack(b,a.movie,a.thumbnail,Path(tmp),os.environ["FGW_PUBLIC_KEY"])
+            for f in dest.iterdir():
+                additions[OUTBOX+"/"+day+"/"+f.name]=git("hash-object","-w","--no-filters",str(f)).decode().strip()
+        state.update(ready=True,stage="ready")
+        message="FGW READY "+day
+    state["until"]=0 if a.action in ("yield","ready") else now+LEASE
+    commit(ref,head,state,additions,message)
+    print(message)
+
+
+def checkpoint_box():
+    return SecretBox(base64.b64decode(os.environ["FGW_CHECKPOINT_KEY"],validate=True))
+
+
+if __name__=="__main__":
+    main()
