@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'Future_Got_Weird/channel_production/revisions.py'
+      - 'Future_Got_Weird/channel_production/publish.py'
+      - '.github/workflows/fgw-channel-delivery.yml'
   schedule:
     - cron: '12,42 * * * *'
 permissions:
