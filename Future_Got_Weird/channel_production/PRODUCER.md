@@ -65,6 +65,12 @@ Treat each export like Blake has sent it back for a full review. Watch it throug
 
 Before queueing, save `qa/final-editorial.md` after inspecting the exact final export. Record the master hash, what the opening communicates at phone size, a full-timeline pass for idle picture and narration, any slow intervals found and how they were fixed, the final frame-step checks, and what the ending pays off. For long videos, record why the winning thumbnail beat the other two when paired with the final title. If the final review finds a weak hook, dead stretch, unstable artwork, flat ending, or weak thumbnail, write another targeted prompt and rerender before queueing.
 
+### Check every Short against a published cut
+
+Pair the current edit with the closest successful published FGW Short. Use Eyeball Swarm as the first benchmark for close-up mechanisms, or BIOSENTER for motion continuity. Compare equivalent beats: frame one and time to first action, scale/readability of the mechanism, visual changes during the slowest middle stretch, and the payoff/loop. Look at the actual frames side by side. Judge whether the new Short has comparable deliberate artwork, visible mechanical detail, and fluid movement, independent of the voice and captions.
+
+If the draft feels like a schematic with narration or an almost static background, send it back for a shot rebuild. Make the subject occupy a useful part of the vertical frame. Use stable, layered 2D or restrained 2.5D art, separate near and far elements, and animate the illustrated parts through meaningful actions. Cut to a new view to show an actual change or reveal a detail. Keep the reference's editorial standard and give the new story its own art and staging. For the final release, save a labeled contact sheet as `qa/reference-comparison.jpg` and include the corresponding motion observations and timecodes in `qa/final-editorial.md`.
+
 ### Before the full render
 
 Render a 5–8 second style test with the hook and the hardest mechanism beat. Review the actual test against the nearest good FGW reference at phone size. Fix the artwork, staging and motion first. Save the accepted preview as `qa/style-test.mp4` with a short review at `qa/style-test.md`. Keep the same approved character/object rigs and authored artwork in the full cut.
