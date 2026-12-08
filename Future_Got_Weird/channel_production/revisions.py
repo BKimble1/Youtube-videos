@@ -11,6 +11,10 @@ REPLACEMENTS = {
         "previous_video_id": "2Kw6Zy0C3EI",
         "brief": "RECUT_2026-12-09.md",
     },
+    "2026-12-10": {
+        "revision": 2,
+        "brief": "REVIEW_SHARPSHOOTER.md",
+    },
 }
 
 

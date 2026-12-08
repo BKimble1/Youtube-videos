@@ -117,7 +117,13 @@ def release(yt,box,items,tags,day,sha,now):
     fmt=check_brief(b)
     marker="fgw-slot-"+slot_key(day)
     replacement=REPLACEMENTS.get(day)
-    prior=next((v for v in items if replacement and v["id"]==replacement["previous_video_id"]),None)
+    prior=next((
+        v for v in items
+        if replacement and (
+            v["id"] == replacement.get("previous_video_id")
+            or "fgw-slot-"+day in v["snippet"].get("tags",[])
+        )
+    ),None)
     if prior:
         require(
             prior["status"]["privacyStatus"]=="private" and not prior["status"].get("publishAt"),
