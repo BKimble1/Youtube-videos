@@ -38,6 +38,29 @@ Use the existing ElevenLabs “Test Voice” from the reference provenance with 
 
 Use a separate, fresh-context Claude reviewer on each pass if the subscription supports it. Otherwise reset the editorial role and review from the media evidence before reading your editing rationale. Supply only the locked brief, relevant source claims, channel references, the rendered cut/evidence and the last unresolved timecodes. The default reviewer is Claude on the same subscription. No ChatGPT relay or paid model key is required.
 
+### Before the full render
+
+Render a 5–8 second style test with the hook and the hardest mechanism beat. Review the actual test against the nearest good FGW reference at phone size. Fix the artwork, staging and motion first. Save the accepted preview as `qa/style-test.mp4` with a short review at `qa/style-test.md`. Keep the same approved character/object rigs and authored artwork in the full cut.
+
+### Write and apply your own revision prompt every round
+
+1. **Review the exported cut.** Start with a fresh-context reviewer where available, or make a separate review pass yourself. Watch at phone size, muted first. Inspect bursts or frame-step at every transition and anywhere the subject moves. Compare against the nearest FGW benchmark for authored detail, color, depth, readable framing and movement. Judge the picture without using the script or captions to explain what the viewer should be able to see.
+2. **Write the next prompt to yourself.** For every review that calls for changes, save an executable brief at `qa/revision-after-vNN.md` (for example, `qa/revision-after-v01.md`). Address yourself as the next animation editor. Include the exact source version/hash, timecodes, what the viewer currently sees, why it fails, the specific animation or composition change, what artwork and motion must stay locked, and a visible acceptance test for each fix. Prioritize the hook and unclear mechanism before cosmetic polish. Give enough direction to execute the pass from the saved prompt alone.
+3. **Apply that prompt and render again.** Edit the source for the failed beats. When a design itself needs correction, lock the corrected asset and carry it through every affected shot. Preserve stable silhouettes, shapes, markings, relative proportions, colors, layer ordering, lighting direction and attachment points through movement. Animate existing parts using the rig and camera. Remove visible redraws, morphing, drifting details, noisy effects, gratuitous overlays, pseudo-interfaces, and unnecessary text. Moving the camera or captions alone never counts as progress in a Short.
+4. **Compare and repeat.** Inspect the exact same beats in the prior and revised exports. Save labeled before/after frames or short bursts, and record what the new cut improves and what it regresses. Revert a worse change. If the robot, character or mechanism disappears at phone size, stops being recognizable, or the shot needs the caption to establish its physical action, mark the review `revise` and write the next prompt. Make meaningful subject or scene action visible in every second of a Short. Each shot of a long video needs a clear visual purpose and a readable handoff to the next shot. Do not spend a pass just to fill the quota.
+5. **Finish or checkpoint.** For a final pass document the timestamped proof of subject readability, visible cause and effect, useful motion, stable artwork and clean transitions. Retain the accepted before/after evidence even when the final encode has the same editorial content as the prior cut. If blockers remain when the pass or usage budget is reached, save the latest render and pending revision prompt for the next wake. Keep the episode out of the delivery queue until it passes. Claude owns this loop without routine creator approval.
+
+Use this structure for each revision prompt:
+
+```text
+Source render and hash:
+At [time range], the viewer sees [specific problem].
+Change [specific layer, rig, timing, framing, camera, or action].
+Preserve [exact artwork, proportions, landmarks, palette, narration, or locked shots].
+Pass when [observable result at phone size and across frame steps].
+Render the revised cut and compare these same time ranges before passing them.
+```
+
 | Pass | Shorts | Landscape |
 | --- | --- | --- |
 | 1 | Render a complete narrated cut. Review frame-one action, first two seconds muted, subject readability and whether the ending answers the hook. | Render the entire story at review resolution. Check the opening proof, causal chain, distinct experiments and payoff. |
@@ -46,7 +69,7 @@ Use a separate, fresh-context Claude reviewer on each pass if the subscription s
 | 4 | Use when a visible/audio defect remains, or to verify a repaired master. Compare the actual before/after. | Clean up visual clutter and inspect the complete native 3840×2160 render. Compare thumbnail and title candidates at phone size. |
 | 5 or targeted repair | Reopen only the failed shot/test when necessary. | Repair remaining defects and verify the exact final upload bytes. |
 
-Budget for 3–4 Short passes and 4–5 landscape passes. Avoid empty versions that merely satisfy a counter. A separate verification of the exact export may share the preceding render hash. Run a full decode; inspect contact sheets through the whole runtime, transition-adjacent frames at native resolution, phone-sized playback, muted cause/effect and the loop twice. Use ASR against locked words, measured caption timing, audio levels and actual audio/video playback wherever supported. Distinguish listening/watching from proxy measurements in the review record. If the environment lacks direct playback, use decoded frames, short sequential bursts, ASR/forced alignment and loudness/silence checks; report precisely what was inspected. A sampled output cannot settle a defect outside the sample. Recheck unresolved speech or motion with a capable review tool or continue independent work. Do not approve an unverified blocker.
+Budget for 3–4 Short passes and 4–5 landscape passes. Avoid empty versions that merely satisfy a counter. A separate verification of the exact export may share the preceding render hash after a passing review. A review marked revise must lead to a different rendered cut. Run a full decode; inspect contact sheets through the whole runtime, transition-adjacent frames at native resolution, phone-sized playback, muted cause/effect and the loop twice. Use ASR against locked words, measured caption timing, audio levels and actual audio/video playback wherever supported. Distinguish listening/watching from proxy measurements in the review record. If the environment lacks direct playback, use decoded frames, short sequential bursts, ASR/forced alignment and loudness/silence checks; report precisely what was inspected. A sampled output cannot settle a defect outside the sample. Recheck unresolved speech or motion with a capable review tool or continue independent work. Do not approve an unverified blocker.
 
 Each review records render SHA-256, timecoded observation, exact proposed fix, evidence path, decision and what is locked. After each fix compare the same interval against the previous render. Keep captions/SRT, source, license notes, voice provenance, reference frame sheets, evidence and exact rerender command. Render Shorts at 1080×1920/30 minimum; use 2160×3840 when the vector composition supports native rendering and quota allows. Landscape masters are native 3840×2160/30 from source. Verify the downloaded or restored bytes with ffprobe, SHA-256 and a full decode.
 

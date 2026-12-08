@@ -96,6 +96,28 @@ def restore(box,head,folder):
                 out.write(block)
 
 
+def require_review_file(folder, relative_path):
+    path = (folder / relative_path).resolve()
+    require(
+        path.is_relative_to(folder.resolve()) and path.is_file() and path.stat().st_size > 0,
+        "Missing or invalid review file: " + relative_path,
+    )
+
+
+def check_revision_files(folder, reviews):
+    require_review_file(folder, "qa/style-test.mp4")
+    require_review_file(folder, "qa/style-test.md")
+    for index, review in enumerate(reviews):
+        require_review_file(folder, review["evidence"])
+        if review["decision"] == "revise":
+            require_review_file(folder, f"qa/revision-after-v{index + 1:02}.md")
+            require(
+                index + 1 < len(reviews)
+                and reviews[index + 1]["render_sha256"] != review["render_sha256"],
+                f"Revision after pass {index + 1} requires a changed render",
+            )
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("action",choices=["status","export","claim","save","renew","yield","ready"])
@@ -156,9 +178,7 @@ def main():
         b=json.loads(a.brief.read_text(encoding="utf-8"))
         require(b["day"]==day,"Brief is for another date")
         require(state.get("stage")=="package" and state.get("has_checkpoint"),"Save the final source and evidence before queueing")
-        for review in b["reviews"]:
-            evidence=(a.folder/review["evidence"]).resolve()
-            require(evidence.is_relative_to(a.folder.resolve()) and evidence.is_file() and evidence.stat().st_size>0,"Missing review evidence")
+        check_revision_files(a.folder, b["reviews"])
         with tempfile.TemporaryDirectory() as tmp:
             dest=pack(b,a.movie,a.thumbnail,Path(tmp),os.environ["FGW_PUBLIC_KEY"])
             for f in dest.iterdir():
