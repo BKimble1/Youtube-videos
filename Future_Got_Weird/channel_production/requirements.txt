@@ -3,3 +3,4 @@ google-auth-oauthlib>=1.2,<2
 PyNaCl>=1.5,<2
 Pillow>=10.4,<14
 tzdata>=2025.1; platform_system == "Windows"
+imageio-ffmpeg>=0.6,<0.7
