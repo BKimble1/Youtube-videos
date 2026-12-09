@@ -30,8 +30,41 @@ Write UTF-8 JSON at the end of production. Substitute the episode's real values 
 }
 ```
 
-For each `revise` decision in the reviews array, put the corresponding self-written animation prompt at `qa/revision-after-vNN.md` where NN is the two-digit review pass number. The following review must refer to a different render hash. Save the accepted style preview at `qa/style-test.mp4` and its review at `qa/style-test.md`. Show before/after evidence in the review files. Final release validation still uses the existing brief fields.
+For each `revise` decision in the reviews array, put the corresponding self-written animation prompt at `qa/revision-after-vNN.md` where NN is the two-digit review pass number. The following review must refer to a different render hash. Save the accepted style preview at `qa/style-test.mp4` and its review at `qa/style-test.md`. Show before/after evidence in the review files. Short releases also require the rendered comparison below.
 
 Save the final export review to `qa/final-editorial.md` using the standing editorial standard in PRODUCER.md. For long videos, save three distinct candidate JPEGs named `qa/thumbnail-01.jpg`, `qa/thumbnail-02.jpg`, and `qa/thumbnail-03.jpg`, compare them against the chosen title, and supply the winning file or an exact copy as the upload thumbnail.
 
 For a Short, set format to short, include loop as a required gate, and record its actual reviews. Make the audience and altered-content decisions for the actual episode using the channel and YouTube's current guidance. The sample booleans are examples. Confirm synthetic/altered disclosure when realistic reconstructions could be mistaken for actual footage. Set review evidence paths relative to the work directory. Use at least three reviewed passes on a Short and four on a landscape release. A final repair may add another. Packaging compares native artwork, candidate thumbnails and title pairings. Calculate the actual final SHA after the last encode.
+
+
+## Rendered Short review
+
+Save the first two exported hook tests as `qa/opening-01.mp4` and `qa/opening-02.mp4`. Keep the finished side-by-side reference sheet at `qa/reference-comparison.jpg`. Record the following object as `short_review` in the final brief. The example illustrates the field types. Replace every example value with an observation or SHA-256 from the actual files.
+
+```json
+{
+  "version": 1,
+  "master_sha256": "<same hash as final_sha256>",
+  "benchmark": "92dBeeGwak8",
+  "comparison_sha256": "<SHA-256 of qa/reference-comparison.jpg>",
+  "opening_sha256": ["<SHA-256 of opening-01>", "<SHA-256 of opening-02>"],
+  "selected_opening": 2,
+  "opening_choice": "What the chosen opening visibly establishes sooner",
+  "first_action_sec": 0.2,
+  "first_consequence_sec": 2.1,
+  "comparison": {
+    "hook": {"cut_sec":0.2,"reference_sec":0.2,"observation":"What each opening shows","verdict":"meets"},
+    "mechanism": {"cut_sec":7.1,"reference_sec":9.0,"observation":"What physical change can be followed","verdict":"meets"},
+    "weakest_second": {"cut_sec":12.0,"reference_sec":11.0,"observation":"What visibly advances across the second","verdict":"meets"},
+    "payoff": {"cut_sec":23.0,"reference_sec":24.0,"observation":"How the consequence answers the opening","verdict":"meets"}
+  },
+  "art_continuity": "Which moving geometry and transitions were checked",
+  "caption_sync": "Where captions were checked against spoken delivery and subject framing",
+  "loop": "What links the last action to the first frame",
+  "quiet_motion": []
+}
+```
+
+The benchmark ID can be Eyeball Swarm (`92dBeeGwak8`), BIOSENTER (`178IMgSzAng`) or Eel Escape (`3CGFDMe4rkM`). Use `meets` or `exceeds` only after viewing both renders. Fix a weaker beat and inspect the new final hash before queueing.
+
+Run `python short_review.py final.mp4` for the motion intervals. Fix an idle shot. When a flagged interval has genuinely readable action the scan missed, add an entry such as `{"start":12.2,"end":13.4,"visible_action":"The latch advances along the line while the loaded bow stays in frame."}` using the reported bounds. Keep the annotated burst in the encrypted QA folder. The packager generates `measured_motion` from the final video. The publisher repeats that check on the restored master before uploading.

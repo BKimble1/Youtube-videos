@@ -13,9 +13,11 @@ import time
 from datetime import date
 from pathlib import Path
 from nacl.secret import SecretBox
+from PIL import Image
 
 from package import BLOCK, OUTBOX, digest, pack, require
 from revisions import REPLACEMENTS, revision_key, slot_key
+from short_review import check_editorial
 
 LEASE = 2 * 3600
 SKIP = {".git","node_modules",".venv","__pycache__",".cache",".chrome","out"}
@@ -120,10 +122,19 @@ def check_revision_files(folder, reviews):
             )
 
 
-def check_final_editorial(folder, video_format, thumbnail):
+def check_final_editorial(folder, brief, thumbnail):
     require_review_file(folder, "qa/final-editorial.md")
-    if video_format == "short":
-        require_review_file(folder, "qa/reference-comparison.jpg")
+    if brief["format"] == "short":
+        review = check_editorial(brief)
+        reference = require_review_file(folder, "qa/reference-comparison.jpg")
+        with Image.open(reference) as picture:
+            picture.verify()
+        require(digest(reference) == review["comparison_sha256"], "Benchmark comparison evidence changed")
+        hashes = [
+            digest(require_review_file(folder, f"qa/opening-{index:02}.mp4"))
+            for index in (1, 2)
+        ]
+        require(hashes == review["opening_sha256"], "Opening variant evidence changed")
         return
     candidates = {
         digest(require_review_file(folder, f"qa/thumbnail-{index:02}.jpg"))
@@ -207,7 +218,7 @@ def main():
         require(b["final_sha256"] != state.get("original_sha256"),"Replacement must differ from the original master")
         require(state.get("stage")=="package" and state.get("has_checkpoint"),"Save the final source and evidence before queueing")
         check_revision_files(a.folder, b["reviews"])
-        check_final_editorial(a.folder, b["format"], a.thumbnail)
+        check_final_editorial(a.folder, b, a.thumbnail)
         with tempfile.TemporaryDirectory() as tmp:
             dest=pack(b,a.movie,a.thumbnail,Path(tmp),os.environ["FGW_PUBLIC_KEY"])
             for f in dest.iterdir():

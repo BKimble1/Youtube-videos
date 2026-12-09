@@ -14,6 +14,8 @@ from pathlib import Path
 from nacl.public import PublicKey, SealedBox
 from PIL import Image
 
+from short_review import check_editorial, check_motion, scan_motion
+
 CHANNEL = "UCMwEt18Des7vNh4T803B-FQ"
 OUTBOX = "fgw_outbox"
 BLOCK = 16 * 1024 * 1024
@@ -82,6 +84,11 @@ def validate_media(brief, movie, thumb):
 
 def pack(brief, movie, thumb, root, public_key):
     validate_media(brief,movie,thumb)
+    measurement = None
+    if brief["format"] == "short":
+        review = check_editorial(brief)
+        measurement = scan_motion(movie)
+        check_motion(review, measurement)
     dest = root / OUTBOX / brief["day"]
     dest.parent.mkdir(parents=True, exist_ok=True)
     require(not dest.exists(), "This slot already has a package")
@@ -95,6 +102,8 @@ def pack(brief, movie, thumb, root, public_key):
                 (staged / f"media-{count:05}.sealed").write_bytes(box.encrypt(chunk))
                 count += 1
         manifest = dict(brief, chunks=count)
+        if measurement is not None:
+            manifest["measured_motion"] = measurement
         if brief["format"] == "long":
             manifest["thumb_sha256"] = digest(thumb)
             (staged / "thumb.sealed").write_bytes(box.encrypt(thumb.read_bytes()))
