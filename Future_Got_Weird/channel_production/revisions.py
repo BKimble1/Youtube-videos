@@ -2,8 +2,9 @@
 
 REPLACEMENTS = {
     "2026-12-08": {
-        "revision": 2,
+        "revision": 3,
         "previous_video_id": "7exQx8zC7aU",
+        "hold_revision": 2,
         "brief": "RECUT_2026-12-08.md",
     },
     "2026-12-09": {
@@ -15,12 +16,20 @@ REPLACEMENTS = {
         "revision": 2,
         "brief": "REVIEW_SHARPSHOOTER.md",
     },
+    "2026-12-11": {
+        "revision": 2,
+        "hold_revision": 1,
+        "brief": "RECUT_2026-12-11.md",
+    },
 }
 
 
+def revision_key(day, revision):
+    return f"{day}-r{revision}" if revision > 1 else day
+
+
 def slot_key(day):
-    replacement = REPLACEMENTS.get(day)
-    return f"{day}-r{replacement['revision']}" if replacement else day
+    return revision_key(day, REPLACEMENTS.get(day, {}).get("revision", 1))
 
 
 # The two Shorts traded dates. Their original slot IDs still identify the exact

@@ -17,7 +17,7 @@ from googleapiclient.http import MediaFileUpload
 from nacl.public import PrivateKey, SealedBox
 
 from package import CHANNEL, OUTBOX, check_brief, digest, require
-from revisions import REPLACEMENTS, release_day, slot_key
+from revisions import REPLACEMENTS, release_day, revision_key, slot_key
 
 EAST = ZoneInfo("America/New_York")
 SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]
@@ -125,6 +125,39 @@ def wait_for_processing(yt, video_id, timeout=180):
         sleep(min(10, remaining))
 
 
+def superseded_uploads(items, day, replacement):
+    markers = {"fgw-slot-" + revision_key(day, number) for number in range(1, replacement["revision"])}
+    return [
+        video for video in items
+        if video["id"] == replacement.get("previous_video_id")
+        or markers.intersection(video["snippet"].get("tags", []))
+    ]
+
+
+def hold_superseded(yt, items, day, revision):
+    marker = "fgw-slot-" + revision_key(day, revision)
+    matches = [video for video in items if marker in video["snippet"].get("tags", [])]
+    require(len(matches) <= 1, "Multiple held uploads match the same marker")
+    if not matches:
+        return
+    video = matches[0]
+    status = video["status"]
+    require(status["privacyStatus"] == "private", "Held cut is already visible; inspect in Studio")
+    if status.get("publishAt"):
+        # videos.update clears omitted writable status fields. Carry the existing
+        # settings forward and omit only the scheduled publication time.
+        keep = ("license", "embeddable", "publicStatsViewable",
+                "selfDeclaredMadeForKids", "containsSyntheticMedia")
+        body = {key: status[key] for key in keep if key in status}
+        body["privacyStatus"] = "private"
+        video["status"] = yt.videos().update(
+            part="status", body={"id": video["id"], "status": body}
+        ).execute()["status"]
+    require(video["status"]["privacyStatus"] == "private" and not video["status"].get("publishAt"),
+            "YouTube did not confirm removal from the schedule")
+    note(f"{release_day(day)} held cut confirmed private and unscheduled.")
+
+
 def release(yt,box,items,tags,day,sha,now):
     if ("done",day) in tags:
         return
@@ -134,18 +167,11 @@ def release(yt,box,items,tags,day,sha,now):
     fmt=check_brief(b)
     marker="fgw-slot-"+slot_key(day)
     replacement=REPLACEMENTS.get(day)
-    prior=next((
-        v for v in items
-        if replacement and (
-            v["id"] == replacement.get("previous_video_id")
-            or "fgw-slot-"+day in v["snippet"].get("tags",[])
-        )
-    ),None)
-    if prior:
-        require(
-            prior["status"]["privacyStatus"]=="private" and not prior["status"].get("publishAt"),
-            "The earlier upload must be private and unscheduled before its replacement can go out",
-        )
+    earlier = superseded_uploads(items, day, replacement) if replacement else []
+    require(all(
+        prior["status"]["privacyStatus"] == "private" and not prior["status"].get("publishAt")
+        for prior in earlier
+    ), "All earlier cuts must be private and unscheduled before the replacement can go out")
     matches=[v for v in items if marker in v["snippet"].get("tags",[])]
     require(len(matches)<=1,"Multiple matching videos; reconcile in Studio")
     video=matches[0] if matches else None
@@ -154,7 +180,7 @@ def release(yt,box,items,tags,day,sha,now):
         require(not occupied,"Another video already occupies this release date")
         require(slot>=now.date(),"Missed slot; preserve the cut for deliberate rescheduling")
     if not video:
-        require(not any(v["snippet"]["title"].strip().casefold()==b["title"].strip().casefold() for v in items if v is not prior),"Matching title already exists")
+        require(not any(v["snippet"]["title"].strip().casefold()==b["title"].strip().casefold() for v in items if v not in earlier),"Matching title already exists")
         require(("upload",day) not in tags,"Upload previously started; reconcile in Studio before restarting")
         with tempfile.TemporaryDirectory() as tmp:
             movie=Path(tmp)/"master.mp4"
@@ -232,13 +258,22 @@ def main():
         if now.date()-timedelta(days=7) <= date.fromisoformat(release_day(day)) <= now.date()+timedelta(days=3)
         and ("done",day) not in tags
     ]
-    if not pending:
+    holds = {day: record["hold_revision"] for day, record in REPLACEMENTS.items()
+             if "hold_revision" in record and ("done", day) not in tags}
+    if not pending and not holds:
         note("No pending releases in the delivery window.")
         return
     yt=youtube()
     items=inventory(yt)
-    box=SealedBox(PrivateKey(base64.b64decode(os.environ["FGW_DELIVERY_KEY"],validate=True)))
     failures=0
+    for day, revision in holds.items():
+        try:
+            hold_superseded(yt, items, day, revision)
+        except Exception as exc:
+            msg = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
+            note(f"{release_day(day)} quality hold needs attention: {msg}")
+            failures += 1
+    box=SealedBox(PrivateKey(base64.b64decode(os.environ["FGW_DELIVERY_KEY"],validate=True)))
     for day in pending:
         try:
             candidates=records[day]
