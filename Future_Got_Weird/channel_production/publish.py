@@ -24,6 +24,7 @@ SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]
 DAY = r"\d{4}-\d{2}-\d{2}"
 SLOT = "(" + DAY + r")(?:-r[1-9]\d*)?"
 UPLOAD_FAILURES = {"deleted", "rejected", "failed"}
+HOLD_UNTIL = datetime(2099, 12, 31, 23, tzinfo=timezone.utc)
 
 
 def git(*args):
@@ -134,6 +135,13 @@ def superseded_uploads(items, day, replacement):
     ]
 
 
+def is_held(status):
+    if status["privacyStatus"] != "private":
+        return False
+    stamp = status.get("publishAt")
+    return not stamp or datetime.fromisoformat(stamp.replace("Z", "+00:00")) == HOLD_UNTIL
+
+
 def hold_superseded(yt, items, day, revision):
     marker = "fgw-slot-" + revision_key(day, revision)
     matches = [video for video in items if marker in video["snippet"].get("tags", [])]
@@ -143,19 +151,21 @@ def hold_superseded(yt, items, day, revision):
     video = matches[0]
     status = video["status"]
     require(status["privacyStatus"] == "private", "Held cut is already visible; inspect in Studio")
-    if status.get("publishAt"):
-        # videos.update clears omitted writable status fields. Carry the existing
-        # settings forward and omit only the scheduled publication time.
+    if not is_held(status):
         keep = ("license", "embeddable", "publicStatsViewable",
                 "selfDeclaredMadeForKids", "containsSyntheticMedia")
         body = {key: status[key] for key in keep if key in status}
         body["privacyStatus"] = "private"
+        # The Data API returned the old schedule when publishAt was omitted.
+        # Move the exact private draft off the release calendar without
+        # exposing the edit. Studio can clear the parked schedule entirely.
+        body["publishAt"] = HOLD_UNTIL.isoformat()
         video["status"] = yt.videos().update(
             part="status", body={"id": video["id"], "status": body}
         ).execute()["status"]
-    require(video["status"]["privacyStatus"] == "private" and not video["status"].get("publishAt"),
-            "YouTube did not confirm removal from the schedule")
-    note(f"{release_day(day)} held cut confirmed private and unscheduled.")
+    require(is_held(video["status"]), "YouTube did not confirm the quality hold")
+    action = "parked on a future hold date" if video["status"].get("publishAt") else "unscheduled"
+    note(f"{release_day(day)} held cut confirmed private and {action}.")
 
 
 def release(yt,box,items,tags,day,sha,now):
@@ -169,9 +179,9 @@ def release(yt,box,items,tags,day,sha,now):
     replacement=REPLACEMENTS.get(day)
     earlier = superseded_uploads(items, day, replacement) if replacement else []
     require(all(
-        prior["status"]["privacyStatus"] == "private" and not prior["status"].get("publishAt")
+        is_held(prior["status"])
         for prior in earlier
-    ), "All earlier cuts must be private and unscheduled before the replacement can go out")
+    ), "All earlier cuts must be private and off the release calendar before the replacement can go out")
     matches=[v for v in items if marker in v["snippet"].get("tags",[])]
     require(len(matches)<=1,"Multiple matching videos; reconcile in Studio")
     video=matches[0] if matches else None
