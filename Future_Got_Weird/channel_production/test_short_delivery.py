@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from feedback import update_observations
 from publish import hold_superseded
@@ -67,6 +67,9 @@ class ShortDeliveryTests(unittest.TestCase):
                                 f"{source}=size=144x256:rate=30", "-t", "5",
                                 "-c:v", "libx264", str(movie)], check=True)
                 scan = scan_motion(movie)
+                with patch("short_review.shutil.which", return_value=None):
+                    fallback_scan = scan_motion(movie)
+                self.assertEqual(fallback_scan, scan)
                 if expected:
                     self.assertLessEqual(scan["first_change"], 1)
                 else:

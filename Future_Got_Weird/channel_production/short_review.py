@@ -3,8 +3,10 @@ import argparse
 import json
 import math
 import re
+import shutil
 import subprocess
 
+from imageio_ffmpeg import get_ffmpeg_exe
 from PIL import Image, ImageChops
 
 BENCHMARKS = {
@@ -40,7 +42,8 @@ def scan_motion(movie):
     # Top captions and the outer edges are excluded. The pixel signal flags holds
     # for inspection. It cannot recognize a meaningful scene change.
     frames = subprocess.check_output([
-        "ffmpeg", "-v", "error", "-xerror", "-i", str(movie), "-an", "-sn",
+        shutil.which("ffmpeg") or get_ffmpeg_exe(),
+        "-v", "error", "-xerror", "-i", str(movie), "-an", "-sn",
         "-vf", "fps=10,scale=144:256:flags=area,crop=128:176:8:56,format=gray",
         "-c:v", "rawvideo", "-threads:v", "1", "-f", "rawvideo", "-",
     ])

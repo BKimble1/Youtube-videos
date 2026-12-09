@@ -202,7 +202,11 @@ def release(yt,box,items,tags,day,sha,now):
                     out.write(asset(box,sha,day,f"media-{i:05}.sealed"))
             require(digest(movie)==b["final_sha256"],"Restored master differs from reviewed master")
             if fmt == "short":
-                check_motion(review, scan_motion(movie))
+                try:
+                    scan = scan_motion(movie)
+                except FileNotFoundError as exc:
+                    raise ValueError("FFmpeg is unavailable for the Short motion check") from exc
+                check_motion(review, scan)
             payload={"snippet":{"title":b["title"],"description":b["description"],"categoryId":"28","tags":[marker]},
                      "status":{"privacyStatus":"private","selfDeclaredMadeForKids":b["made_for_kids"],"containsSyntheticMedia":b["contains_synthetic_media"]}}
             request=yt.videos().insert(part="snippet,status",body=payload,media_body=MediaFileUpload(str(movie),mimetype="video/mp4",chunksize=8*1024*1024,resumable=True))
