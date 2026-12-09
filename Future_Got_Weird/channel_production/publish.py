@@ -16,15 +16,16 @@ from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 from nacl.public import PrivateKey, SealedBox
 
+from feedback import refresh_feedback
 from package import CHANNEL, OUTBOX, check_brief, digest, require
 from revisions import REPLACEMENTS, release_day, revision_key, slot_key
+from short_review import check_editorial, check_motion, scan_motion
 
 EAST = ZoneInfo("America/New_York")
 SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]
 DAY = r"\d{4}-\d{2}-\d{2}"
 SLOT = "(" + DAY + r")(?:-r[1-9]\d*)?"
 UPLOAD_FAILURES = {"deleted", "rejected", "failed"}
-HOLD_UNTIL = datetime(2099, 12, 31, 23, tzinfo=timezone.utc)
 
 
 def git(*args):
@@ -78,7 +79,7 @@ def inventory(yt):
         page = yt.playlistItems().list(part="contentDetails",playlistId=playlist,maxResults=50,pageToken=token).execute()
         ids = [v["contentDetails"]["videoId"] for v in page["items"]]
         if ids:
-            items.extend(yt.videos().list(part="snippet,status",id=",".join(ids)).execute()["items"])
+            items.extend(yt.videos().list(part="snippet,status,statistics",id=",".join(ids)).execute()["items"])
         token=page.get("nextPageToken")
         if not token:
             return items
@@ -136,10 +137,7 @@ def superseded_uploads(items, day, replacement):
 
 
 def is_held(status):
-    if status["privacyStatus"] != "private":
-        return False
-    stamp = status.get("publishAt")
-    return not stamp or datetime.fromisoformat(stamp.replace("Z", "+00:00")) == HOLD_UNTIL
+    return status["privacyStatus"] == "private" and not status.get("publishAt")
 
 
 def hold_superseded(yt, items, day, revision):
@@ -151,21 +149,20 @@ def hold_superseded(yt, items, day, revision):
     video = matches[0]
     status = video["status"]
     require(status["privacyStatus"] == "private", "Held cut is already visible; inspect in Studio")
-    if not is_held(status):
+    if status.get("publishAt"):
         keep = ("license", "embeddable", "publicStatsViewable",
                 "selfDeclaredMadeForKids", "containsSyntheticMedia")
         body = {key: status[key] for key in keep if key in status}
         body["privacyStatus"] = "private"
-        # The Data API returned the old schedule when publishAt was omitted.
-        # Move the exact private draft off the release calendar without
-        # exposing the edit. Studio can clear the parked schedule entirely.
-        body["publishAt"] = HOLD_UNTIL.isoformat()
         video["status"] = yt.videos().update(
             part="status", body={"id": video["id"], "status": body}
         ).execute()["status"]
-    require(is_held(video["status"]), "YouTube did not confirm the quality hold")
-    action = "parked on a future hold date" if video["status"].get("publishAt") else "unscheduled"
-    note(f"{release_day(day)} held cut confirmed private and {action}.")
+    if not is_held(video["status"]):
+        # The update response can echo the old time while YouTube applies the
+        # change. Keep the replacement blocked until an inventory confirms it.
+        note(f"{release_day(day)} quality hold submitted. Awaiting schedule removal confirmation.")
+        return
+    note(f"{release_day(day)} held cut confirmed private and unscheduled.")
 
 
 def release(yt,box,items,tags,day,sha,now):
@@ -186,6 +183,11 @@ def release(yt,box,items,tags,day,sha,now):
     require(len(matches)<=1,"Multiple matching videos; reconcile in Studio")
     video=matches[0] if matches else None
     if not video or video["status"]["privacyStatus"]!="public":
+        if fmt == "short":
+            review = check_editorial(b)
+            measured = b.get("measured_motion")
+            require(isinstance(measured, dict), "Short package is missing measured motion")
+            check_motion(review, measured)
         occupied=any(release_date(v)==slot and (not video or v["id"]!=video["id"]) for v in items)
         require(not occupied,"Another video already occupies this release date")
         require(slot>=now.date(),"Missed slot; preserve the cut for deliberate rescheduling")
@@ -199,6 +201,8 @@ def release(yt,box,items,tags,day,sha,now):
                 for i in range(b["chunks"]):
                     out.write(asset(box,sha,day,f"media-{i:05}.sealed"))
             require(digest(movie)==b["final_sha256"],"Restored master differs from reviewed master")
+            if fmt == "short":
+                check_motion(review, scan_motion(movie))
             payload={"snippet":{"title":b["title"],"description":b["description"],"categoryId":"28","tags":[marker]},
                      "status":{"privacyStatus":"private","selfDeclaredMadeForKids":b["made_for_kids"],"containsSyntheticMedia":b["contains_synthetic_media"]}}
             request=yt.videos().insert(part="snippet,status",body=payload,media_body=MediaFileUpload(str(movie),mimetype="video/mp4",chunksize=8*1024*1024,resumable=True))
@@ -269,12 +273,12 @@ def main():
         and ("done",day) not in tags
     ]
     holds = {day: record["hold_revision"] for day, record in REPLACEMENTS.items()
-             if "hold_revision" in record and ("done", day) not in tags}
-    if not pending and not holds:
-        note("No pending releases in the delivery window.")
-        return
+             if "hold_revision" in record and ("done", day) not in tags
+             and now.date() - timedelta(days=7) <= date.fromisoformat(release_day(day))}
     yt=youtube()
     items=inventory(yt)
+    if not pending and not holds:
+        note("No pending releases in the delivery window.")
     failures=0
     for day, revision in holds.items():
         try:
@@ -283,7 +287,8 @@ def main():
             msg = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
             note(f"{release_day(day)} quality hold needs attention: {msg}")
             failures += 1
-    box=SealedBox(PrivateKey(base64.b64decode(os.environ["FGW_DELIVERY_KEY"],validate=True)))
+    if pending:
+        box=SealedBox(PrivateKey(base64.b64decode(os.environ["FGW_DELIVERY_KEY"],validate=True)))
     for day in pending:
         try:
             candidates=records[day]
@@ -296,6 +301,12 @@ def main():
                 msg+=" HTTP "+str(exc.resp.status)+" "+",".join(str(x.get("reason","")) for x in getattr(exc,"error_details",[]) if isinstance(x,dict))
             note(f"{day} needs attention: {msg}")
             failures+=1
+    try:
+        refresh_feedback(items, now.astimezone(timezone.utc))
+        note("Public Shorts feedback checked.")
+    except Exception as exc:
+        # An analytics or Git error must never block publishing or disclose IDs.
+        note(f"Public Shorts feedback unavailable: {type(exc).__name__}")
     sys.exit(bool(failures))
 
 
