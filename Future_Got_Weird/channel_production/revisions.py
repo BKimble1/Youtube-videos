@@ -2,10 +2,11 @@
 
 REPLACEMENTS = {
     "2026-12-08": {
-        "revision": 3,
+        "revision": 4,
         "previous_video_id": "7exQx8zC7aU",
-        "hold_revision": 2,
-        "brief": "RECUT_2026-12-08.md",
+        "hold_revision": 3,
+        "brief": "SHORT_RECHECK.md",
+        "recheck": True,
     },
     "2026-12-09": {
         "revision": 2,
@@ -17,9 +18,16 @@ REPLACEMENTS = {
         "brief": "REVIEW_SHARPSHOOTER.md",
     },
     "2026-12-11": {
+        "revision": 3,
+        "hold_revision": 2,
+        "brief": "SHORT_RECHECK.md",
+        "recheck": True,
+    },
+    "2026-12-12": {
         "revision": 2,
         "hold_revision": 1,
-        "brief": "RECUT_2026-12-11.md",
+        "brief": "SHORT_RECHECK.md",
+        "recheck": True,
     },
 }
 
@@ -39,3 +47,8 @@ RELEASE_DATES = {"2026-12-08": "2026-12-10", "2026-12-10": "2026-12-08"}
 
 def release_day(day):
     return RELEASE_DATES.get(day, day)
+
+
+def production_day(day):
+    """Return the branch date for a calendar release date."""
+    return next((source for source, target in RELEASE_DATES.items() if target == day), day)
