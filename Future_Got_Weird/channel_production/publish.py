@@ -17,7 +17,7 @@ from nacl.public import PrivateKey, SealedBox
 
 from feedback import refresh_feedback
 from package import CHANNEL, OUTBOX, check_brief, digest, require
-from quality import VERSION, check_timeline
+from quality import VERSION, check_short_pace, check_timeline
 from release_plan import DAYS_AHEAD, EAST, RELEASE_TIME
 from revisions import REPLACEMENTS, release_day, revision_key, slot_key
 from short_review import check_editorial, check_motion, scan_motion
@@ -173,6 +173,7 @@ def certified_short(brief):
     check_motion(review, measured)
     if brief.get("quality_version") == VERSION:
         check_timeline(review, measured["duration"])
+        check_short_pace(brief, measured["duration"], measured["first_change"])
     return review
 
 
@@ -180,20 +181,22 @@ def recertified_upload(box, items, day, brief, replacement):
     """Reuse a private upload only when its original sealed bytes and metadata still match."""
     if not replacement or not replacement.get("recheck"):
         return None
-    prior = revision_key(day, replacement["hold_revision"])
-    matches = [item for item in items if "fgw-slot-" + prior in item["snippet"].get("tags", [])]
-    require(len(matches) <= 1, "Multiple uploads match the prior quality review")
-    if not matches:
-        return None
-    sha = git("rev-parse", "--verify", "refs/tags/fgw-upload-" + prior).decode().strip()
-    original = json.loads(asset(box, sha, day, "release.sealed"))
+    revisions = replacement.get("hold_revisions") or [replacement["hold_revision"]]
     unchanged = ("final_sha256", "title", "description", "made_for_kids", "contains_synthetic_media")
-    video = matches[0]
-    snippet = video["snippet"]
-    if (all(original[key] == brief[key] for key in unchanged)
-            and snippet["title"] == brief["title"]
-            and snippet.get("description") == brief["description"]):
-        return video
+    for number in revisions:
+        prior = revision_key(day, number)
+        matches = [item for item in items if "fgw-slot-" + prior in item["snippet"].get("tags", [])]
+        require(len(matches) <= 1, "Multiple uploads match the prior quality review")
+        if not matches:
+            continue
+        sha = git("rev-parse", "--verify", "refs/tags/fgw-upload-" + prior).decode().strip()
+        original = json.loads(asset(box, sha, day, "release.sealed"))
+        video = matches[0]
+        snippet = video["snippet"]
+        if (all(original[key] == brief[key] for key in unchanged)
+                and snippet["title"] == brief["title"]
+                and snippet.get("description") == brief["description"]):
+            return video
     return None
 
 
@@ -254,6 +257,7 @@ def release(yt,box,items,tags,day,sha,now,recertified=None):
                 check_motion(review, scan)
                 if b.get("quality_version") == VERSION:
                     check_timeline(review, scan["duration"])
+                    check_short_pace(b, scan["duration"], scan["first_change"])
             payload={"snippet":{"title":b["title"],"description":b["description"],"categoryId":"28","tags":[marker]},
                      "status":{"privacyStatus":"private","selfDeclaredMadeForKids":b["made_for_kids"],"containsSyntheticMedia":b["contains_synthetic_media"]}}
             request=yt.videos().insert(part="snippet,status",body=payload,media_body=MediaFileUpload(str(movie),mimetype="video/mp4",chunksize=8*1024*1024,resumable=True))
@@ -331,9 +335,13 @@ def main():
         if now.date()-timedelta(days=7) <= date.fromisoformat(release_day(day)) <= now.date()+timedelta(days=DAYS_AHEAD)
         and ("done",day) not in tags
     ]
-    holds = {day: record["hold_revision"] for day, record in REPLACEMENTS.items()
-             if "hold_revision" in record and ("done", day) not in tags
-             and now.date() - timedelta(days=7) <= date.fromisoformat(release_day(day))}
+    holds = {
+        day: record.get("hold_revisions") or [record["hold_revision"]]
+        for day, record in REPLACEMENTS.items()
+        if ("hold_revision" in record or "hold_revisions" in record)
+        and ("done", day) not in tags
+        and now.date() - timedelta(days=7) <= date.fromisoformat(release_day(day))
+    }
     yt=youtube()
     items=inventory(yt)
     if not pending and not holds:
@@ -342,7 +350,7 @@ def main():
     recertified = {}
     if pending:
         box=SealedBox(PrivateKey(base64.b64decode(os.environ["FGW_DELIVERY_KEY"],validate=True)))
-    for day, revision in holds.items():
+    for day, revisions in holds.items():
         try:
             if day in pending and REPLACEMENTS[day].get("recheck") and len(records[day]) == 1:
                 try:
@@ -354,10 +362,11 @@ def main():
                     existing = recertified_upload(box, items, day, brief, REPLACEMENTS[day])
                     if existing:
                         recertified[day] = existing
-                        continue
                 except (KeyError, ValueError, subprocess.CalledProcessError) as exc:
                     note(f"{release_day(day)} quality recheck unresolved: {type(exc).__name__}")
-            hold_superseded(yt, items, day, revision)
+            held = [item for item in items if item is not recertified.get(day)]
+            for revision in revisions:
+                hold_superseded(yt, held, day, revision)
         except Exception as exc:
             msg = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
             note(f"{release_day(day)} quality hold needs attention: {msg}")

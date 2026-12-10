@@ -54,6 +54,52 @@ def check_timeline(review, duration):
     need(abs(end - duration) <= 0.101, "Motion evidence must reach the end of the exact master")
 
 
+def check_short_pace(brief, duration=None, first_change=None):
+    """Check the timecoded developments reviewers saw on the exact rendered cut."""
+    pace = brief.get("pacing_review")
+    need(isinstance(pace, dict) and pace.get("master_sha256") == brief["final_sha256"]
+         and sha(pace.get("comparison_sha256")),
+         "Supply the exact Short's timecoded pacing review and comparison")
+    need(observation(pace.get("benchmark_notes")) and observation(pace.get("trim_notes")),
+         "Record the benchmark comparison and where extra time was removed")
+    opening = pace.get("opening_action_sec")
+    need(seconds(opening) and opening <= 0.25 and observation(pace.get("opening_action")),
+         "The subject must already be acting in the first quarter second")
+    rows = pace.get("developments")
+    need(isinstance(rows, list) and len(rows) >= 3, "Record new visual information through the Short")
+    previous = opening
+    descriptions = set()
+    for row in rows:
+        need(isinstance(row, dict), "Describe a visible pacing development")
+        at = row.get("sec")
+        kind = row.get("kind")
+        change = row.get("change")
+        need(seconds(at) and at > previous and observation(change)
+             and kind in ("action", "consequence", "revealed_evidence", "payoff", "loop"),
+             "Record ordered, meaningful visual developments")
+        opening_gap = min(at, 5) - previous
+        need(opening_gap <= 1.251 and at - previous <= 1.751,
+             f"The edit stalls after {previous:.2f}s")
+        normalized = " ".join(change.casefold().split())
+        need(normalized not in descriptions, "Repeated coverage does not advance the story")
+        descriptions.add(normalized)
+        previous = at
+    need(rows[0]["sec"] <= 1.0 and rows[0]["kind"] in ("consequence", "revealed_evidence"),
+         "Show a physical consequence or new visual evidence by one second")
+    need(rows[1]["sec"] <= 2.0, "Advance the hook again by two seconds")
+    kinds = [row["kind"] for row in rows]
+    need(kinds.count("payoff") == kinds.count("loop") == 1 and kinds[-2:] == ["payoff", "loop"],
+         "End on the payoff and a direct loop")
+    need(rows[-1]["sec"] - rows[-2]["sec"] <= 1.0, "Cut the tail after the payoff")
+    if duration is not None:
+        # The motion scan is sampled at 10 fps. Allow one sample at the tail.
+        need(seconds(first_change) and first_change <= 0.5,
+             "The render has no measurable picture change in the first half second")
+        need(rows[-1]["sec"] <= duration + 0.1 and duration - rows[-2]["sec"] <= 1.1,
+             "End the master within one second of the payoff")
+    return pace
+
+
 def check_thumbnail_report(brief):
     report = brief.get("thumbnail_review")
     need(isinstance(report, dict) and report.get("master_sha256") == brief["final_sha256"],

@@ -13,7 +13,10 @@ from pathlib import Path
 
 from nacl.public import PublicKey, SealedBox
 
-from quality import VERSION, check_thumbnail_report, check_timeline, review_agreement, thumbnail_preview
+from quality import (
+    VERSION, check_short_pace, check_thumbnail_report, check_timeline, review_agreement,
+    thumbnail_preview,
+)
 from revisions import release_day
 from short_review import check_editorial, check_motion, scan_motion
 
@@ -71,6 +74,8 @@ def check_brief(brief, *, require_quality=False):
         require(len(hashes) >= 2, "Review at least a draft and the final master")
     elif fmt == "short":
         review_agreement(brief)
+        if require_quality or "pacing_review" in brief:
+            check_short_pace(brief)
     else:
         check_thumbnail_report(brief)
     require(reviews[-1]["render_sha256"] == brief["final_sha256"] and reviews[-1]["decision"] == "pass", "Review the exact final bytes")
@@ -105,6 +110,7 @@ def pack(brief, movie, thumb, root, public_key):
         measurement = scan_motion(movie)
         check_motion(review, measurement)
         check_timeline(review, measurement["duration"])
+        check_short_pace(brief, measurement["duration"], measurement["first_change"])
     dest = root / OUTBOX / brief["day"]
     dest.parent.mkdir(parents=True, exist_ok=True)
     require(not dest.exists(), "This slot already has a package")

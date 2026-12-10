@@ -2,9 +2,9 @@
 
 REPLACEMENTS = {
     "2026-12-08": {
-        "revision": 4,
+        "revision": 5,
         "previous_video_id": "7exQx8zC7aU",
-        "hold_revision": 3,
+        "hold_revisions": [4, 3],
         "brief": "SHORT_RECHECK.md",
         "recheck": True,
     },
@@ -18,14 +18,14 @@ REPLACEMENTS = {
         "brief": "REVIEW_SHARPSHOOTER.md",
     },
     "2026-12-11": {
-        "revision": 3,
-        "hold_revision": 2,
+        "revision": 4,
+        "hold_revisions": [3, 2],
         "brief": "SHORT_RECHECK.md",
         "recheck": True,
     },
     "2026-12-12": {
-        "revision": 2,
-        "hold_revision": 1,
+        "revision": 3,
+        "hold_revisions": [2, 1],
         "brief": "SHORT_RECHECK.md",
         "recheck": True,
     },
