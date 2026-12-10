@@ -12,8 +12,9 @@ from fractions import Fraction
 from pathlib import Path
 
 from nacl.public import PublicKey, SealedBox
-from PIL import Image
 
+from quality import VERSION, check_thumbnail_report, check_timeline, review_agreement, thumbnail_preview
+from revisions import release_day
 from short_review import check_editorial, check_motion, scan_motion
 
 CHANNEL = "UCMwEt18Des7vNh4T803B-FQ"
@@ -37,10 +38,15 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def check_brief(brief):
+def check_brief(brief, *, require_quality=False):
     day = date.fromisoformat(brief["day"])
     require(brief["day"] == day.isoformat(), "Use YYYY-MM-DD")
     fmt = format_for(day)
+    if origin := brief.get("carried_from"):
+        require(date.fromisoformat(release_day(origin)) < date.fromisoformat(release_day(brief["day"]))
+                and format_for(date.fromisoformat(origin)) == fmt
+                and origin == date.fromisoformat(origin).isoformat(),
+                "Carry only an earlier slot of the same format")
     require(brief["channel"] == CHANNEL and brief["format"] == fmt, "Wrong channel or format for date")
     for key, limit in (("title", 100), ("description", 5000), ("comment", 10000), ("topic", 250)):
         val = brief[key]
@@ -50,15 +56,23 @@ def check_brief(brief):
         require(type(brief[k]) is bool, "Set " + k + " explicitly for this episode")
     require(len(brief["sources"]) >= 1 and all(isinstance(s,str) and s.startswith("https://") for s in brief["sources"]), "Supply primary source links")
     require(re.fullmatch("[a-f0-9]{64}", brief["final_sha256"]), "Invalid master hash")
+    version = brief.get("quality_version")
+    require(version == VERSION or (version is None and not require_quality), "Use the current release review in BRIEF.md")
     reviews = brief["reviews"]
-    require(isinstance(reviews,list) and len(reviews) >= (4 if fmt == "long" else 3), "Missing reviewed passes")
+    minimum = (4 if fmt == "long" else 3) if version is None else 1
+    require(isinstance(reviews, list) and len(reviews) >= minimum, "Missing reviewed passes")
     hashes = set()
     for i, review in enumerate(reviews, 1):
         require(review["pass"] == i and re.fullmatch("[a-f0-9]{64}", review["render_sha256"]), "Review numbering or hash missing")
         require(isinstance(review["findings"],list) and review["findings"] and all(isinstance(f,str) and f.strip() for f in review["findings"]), "Add timestamped observations")
         require(review["evidence"] and review["decision"] in ("revise","pass"), "Review needs evidence and decision")
         hashes.add(review["render_sha256"])
-    require(len(hashes) >= 2, "Review at least a draft and the final master")
+    if version is None:
+        require(len(hashes) >= 2, "Review at least a draft and the final master")
+    elif fmt == "short":
+        review_agreement(brief)
+    else:
+        check_thumbnail_report(brief)
     require(reviews[-1]["render_sha256"] == brief["final_sha256"] and reviews[-1]["decision"] == "pass", "Review the exact final bytes")
     gates = CHECKS | ({"loop"} if fmt == "short" else {"thumbnail", "native_4k"})
     require(all(brief["gates"].get(k) is True for k in gates) and brief["open_blockers"] == [], "Unresolved final QA")
@@ -66,7 +80,7 @@ def check_brief(brief):
 
 
 def validate_media(brief, movie, thumb):
-    fmt = check_brief(brief)
+    fmt = check_brief(brief, require_quality=True)
     require(digest(movie) == brief["final_sha256"], "Master changed after review")
     streams = json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(movie)]))["streams"]
     picture = next(s for s in streams if s["codec_type"] == "video")
@@ -77,9 +91,10 @@ def validate_media(brief, movie, thumb):
         require(float(picture["duration"]) <= 180, "Short is over three minutes")
     else:
         require(thumb and thumb.is_file() and thumb.stat().st_size <= 2_000_000, "Supply a thumbnail under 2 MB")
-        with Image.open(thumb) as im:
-            require(im.format == "JPEG" and im.width >= 1280 and im.width*9 == im.height*16, "Use a landscape 16:9 JPEG")
-            im.verify()
+        thumbnail_preview(thumb)
+        require(digest(thumb) == brief["thumbnail_review"]["winner_sha256"], "Thumbnail changed after approval")
+        require(brief["thumbnail_review"]["proof_sec"] < float(picture["duration"]),
+                "Thumbnail proof timecode is outside the actual master")
 
 
 def pack(brief, movie, thumb, root, public_key):
@@ -89,6 +104,7 @@ def pack(brief, movie, thumb, root, public_key):
         review = check_editorial(brief)
         measurement = scan_motion(movie)
         check_motion(review, measurement)
+        check_timeline(review, measurement["duration"])
     dest = root / OUTBOX / brief["day"]
     dest.parent.mkdir(parents=True, exist_ok=True)
     require(not dest.exists(), "This slot already has a package")

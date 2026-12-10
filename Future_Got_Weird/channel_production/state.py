@@ -15,7 +15,8 @@ from pathlib import Path
 from nacl.secret import SecretBox
 from PIL import Image
 
-from package import BLOCK, OUTBOX, digest, pack, require
+from package import BLOCK, OUTBOX, check_brief, digest, pack, require
+from quality import thumbnail_candidates
 from revisions import REPLACEMENTS, revision_key, slot_key
 from short_review import check_editorial
 
@@ -136,15 +137,13 @@ def check_final_editorial(folder, brief, thumbnail):
         ]
         require(hashes == review["opening_sha256"], "Opening variant evidence changed")
         return
-    candidates = {
-        digest(require_review_file(folder, f"qa/thumbnail-{index:02}.jpg"))
-        for index in range(1, 4)
-    }
-    require(len(candidates) == 3, "Save three distinct thumbnail candidates")
-    require(
-        thumbnail and thumbnail.is_file() and digest(thumbnail) in candidates,
-        "The upload thumbnail must match one of the reviewed candidates",
-    )
+    require_review_file(folder, "qa/thumbnail-phone-sheet.jpg")
+    files, _ = thumbnail_candidates(folder)
+    report = brief["thumbnail_review"]
+    require([digest(file) for file in files] == [row["sha256"] for row in report["candidates"]],
+            "Thumbnail candidates changed after review")
+    require(thumbnail and digest(thumbnail) == report["winner_sha256"],
+            "Upload the exact thumbnail approved by both reviewers")
 
 
 def main():
@@ -215,10 +214,13 @@ def main():
         require(a.brief and a.movie,"Provide brief and master")
         b=json.loads(a.brief.read_text(encoding="utf-8"))
         require(b["day"]==day,"Brief is for another date")
-        require(b["final_sha256"] != state.get("original_sha256"),"Replacement must differ from the original master")
+        check_brief(b, require_quality=True)
+        require(REPLACEMENTS.get(day, {}).get("recheck") or b["final_sha256"] != state.get("original_sha256"),
+                "Replacement must differ from the original master")
         require(state.get("stage")=="package" and state.get("has_checkpoint"),"Save the final source and evidence before queueing")
         check_revision_files(a.folder, b["reviews"])
         check_final_editorial(a.folder, b, a.thumbnail)
+        additions.update(tracked(checkpoint_box(), head, a.folder))
         with tempfile.TemporaryDirectory() as tmp:
             dest=pack(b,a.movie,a.thumbnail,Path(tmp),os.environ["FGW_PUBLIC_KEY"])
             for f in dest.iterdir():
