@@ -136,6 +136,11 @@ def check_final_editorial(folder, brief, thumbnail):
             for index in (1, 2)
         ]
         require(hashes == review["opening_sha256"], "Opening variant evidence changed")
+        comparison = require_review_file(folder, "qa/pacing-comparison.jpg")
+        with Image.open(comparison) as picture:
+            picture.verify()
+        require(digest(comparison) == brief["pacing_review"]["comparison_sha256"],
+                "Pacing comparison evidence changed")
         return
     require_review_file(folder, "qa/thumbnail-phone-sheet.jpg")
     files, _ = thumbnail_candidates(folder)

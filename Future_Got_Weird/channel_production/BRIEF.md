@@ -81,6 +81,18 @@ Run `python short_review.py final.mp4` for the motion intervals. Fix an idle sho
 
 Fill `second_by_second` continuously through the end of the actual master, including its final partial second. Identify meaningful action in the subject, mechanism or evidence in each interval.
 
+## Pacing on the exact Short
+
+Add a top-level `pacing_review` object for every Short. Review the exported timeline at normal speed. Record:
+
+- `master_sha256` matches the final Short and `comparison_sha256` hashes `qa/pacing-comparison.jpg`.
+- `opening_action_sec` and `opening_action` identify recognizable subject action underway by 0.25 seconds.
+- `benchmark_notes` name the reference and compare actual timing in the opening, weakest interval and ending. `trim_notes` explain what time was removed or why the fastest clear edit was already achieved.
+- `developments` lists new visual information in chronological order. Each row uses `sec`, `kind` and `change`. Allowed kinds are `action`, `consequence`, `revealed_evidence`, `payoff` and `loop`. Describe what becomes visible or what physically changes for each row. For example, `{"sec":0.75,"kind":"consequence","change":"The released spring drives the foot against the plate."}`
+- The first development is a consequence or reveal at or before 1.0 seconds. The next is at or before 2.0. Through 5 seconds, the gap between developments may be up to 1.25 seconds. After that it may be up to 1.75 seconds. End with the payoff and immediate loop, with at most one second after payoff.
+
+Both final reviewers verify the pace and document their findings in their own reviews. Watch the shortest, most direct version that preserves comprehension. Caption changes, looks at the same detail, unnecessary overlays and motion for its own sake earn no entries. Keep this report alongside the second-by-second action record.
+
 ## Long-form thumbnail review
 
 Add `thumbnail_review` to the release manifest and generate `qa/thumbnail-phone-sheet.jpg` with `python quality.py WORKDIR`. Its fields are:

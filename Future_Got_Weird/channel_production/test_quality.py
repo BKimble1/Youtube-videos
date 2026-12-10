@@ -10,7 +10,7 @@ from PIL import Image
 
 from package import CHANNEL, CHECKS, check_brief, digest
 from publish import recertified_upload, release
-from quality import SHORT_CHECKS, THUMB_CHECKS, check_timeline, make_thumbnail_sheet
+from quality import SHORT_CHECKS, THUMB_CHECKS, check_short_pace, check_timeline, make_thumbnail_sheet
 from release_plan import EAST, production_plan
 
 
@@ -29,6 +29,18 @@ def short_brief():
         "comment": "What surprised you?", "made_for_kids": False,
         "contains_synthetic_media": False, "sources": ["https://example.org/paper"],
         "final_sha256": master, "reviews": reviews,
+        "pacing_review": {
+            "master_sha256": master, "comparison_sha256": "e" * 64,
+            "benchmark_notes": "The spring action reads as quickly as the gut robot's moving collar.",
+            "trim_notes": "Cut the held wide and end on the landing.",
+            "opening_action_sec": 0.2, "opening_action": "The latched spring is moving.",
+            "developments": [
+                {"sec": 0.8, "kind": "consequence", "change": "The latch releases."},
+                {"sec": 1.8, "kind": "action", "change": "The foot visibly pushes off."},
+                {"sec": 2.9, "kind": "payoff", "change": "The top touches the height marker."},
+                {"sec": 3.5, "kind": "loop", "change": "The shot returns to the spring shape."},
+            ],
+        },
         "gates": dict.fromkeys(CHECKS | {"loop"}, True), "open_blockers": [],
     }
 
@@ -69,6 +81,28 @@ class QualityTests(unittest.TestCase):
         brief["reviews"][2]["pass"] = 3
         self.assertEqual(check_brief(brief), "short")
         with self.assertRaisesRegex(ValueError, "current release review"):
+            check_brief(brief, require_quality=True)
+
+    def test_pacing_fails_stalling_repeated_coverage_and_a_late_tail(self):
+        brief = short_brief()
+        check_short_pace(brief, 3.8, 0.2)
+        with self.assertRaisesRegex(ValueError, "within one second"):
+            check_short_pace(brief, 4.2, 0.2)
+        with self.assertRaisesRegex(ValueError, "first half second"):
+            check_short_pace(brief, 3.8, 0.7)
+        developments = brief["pacing_review"]["developments"]
+        developments[2]["sec"] = 3.2
+        with self.assertRaisesRegex(ValueError, "stalls"):
+            check_brief(brief, require_quality=True)
+        developments[2]["sec"] = 2.9
+        developments[1]["change"] = developments[0]["change"]
+        with self.assertRaisesRegex(ValueError, "Repeated"):
+            check_brief(brief, require_quality=True)
+
+    def test_current_short_cannot_use_a_prior_pacing_free_approval(self):
+        brief = short_brief()
+        del brief["pacing_review"]
+        with self.assertRaisesRegex(ValueError, "pacing review"):
             check_brief(brief, require_quality=True)
 
     def test_timeline_covers_last_partial_second_and_has_no_gap(self):
