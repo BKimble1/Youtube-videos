@@ -86,10 +86,14 @@ def inventory(yt):
             return items
 
 
-def same_comment(yt,video_id,body):
+def same_comment(yt,video_id,body,moderation=None):
     token = None
     while True:
-        page=yt.commentThreads().list(part="snippet",videoId=video_id,textFormat="plainText",maxResults=100,pageToken=token).execute()
+        query = dict(part="snippet", videoId=video_id, textFormat="plainText",
+                     maxResults=100, pageToken=token)
+        if moderation:
+            query["moderationStatus"] = moderation
+        page=yt.commentThreads().list(**query).execute()
         for thread in page["items"]:
             c=thread["snippet"]["topLevelComment"]
             s=c["snippet"]
@@ -98,6 +102,98 @@ def same_comment(yt,video_id,body):
         token=page.get("nextPageToken")
         if not token:
             return None
+
+
+def creator_comment(yt, video, brief, attempted=False):
+    """Confirm one episode-specific creator comment, independent of media QA."""
+    video_id = video["id"]
+    status = video["status"]
+    require(status["privacyStatus"] == "public", "Only comment on a public release")
+    if brief["made_for_kids"] or status.get("madeForKids") or status.get("selfDeclaredMadeForKids"):
+        note("Public release: comments unavailable on this made-for-kids episode.")
+        return True
+    body = brief["comment"]
+    require(isinstance(body, str) and bool(body.strip()) and len(body) <= 10000,
+            "Missing approved episode-specific comment")
+    cid = same_comment(yt, video_id, body)
+    if not cid and attempted:
+        # A previous request may have succeeded but been held for moderation.
+        # Reconcile before retrying; do not blindly duplicate the comment.
+        held = same_comment(yt, video_id, body, "heldForReview")
+        if held:
+            note("Creator comment is held for moderation; no duplicate posted.")
+            return False
+    if not cid:
+        result = yt.commentThreads().insert(part="snippet", body={
+            "snippet": {"channelId": CHANNEL, "videoId": video_id,
+                        "topLevelComment": {"snippet": {"textOriginal": body}}}
+        }).execute()
+        cid = result["snippet"]["topLevelComment"]["id"]
+        require(bool(cid), "YouTube returned no creator comment ID")
+    # An accepted insert is not yet a confirmed visible comment; retry the
+    # read on the next scheduled run if YouTube has not indexed it.
+    visible = same_comment(yt, video_id, body)
+    if not visible:
+        note("Creator comment accepted but not yet visible; confirmation pending.")
+        return False
+    note("Creator comment confirmed: https://www.youtube.com/watch?v="+video_id+"&lc="+visible)
+    return True
+
+
+def public_comment_sweep(yt, box, items, tags, now):
+    """Recover comments for public uploads, even superseded or pre-gate cuts."""
+    refs = {}
+    for line in git("for-each-ref", "--format=%(refname:short) %(objectname)",
+                    "refs/tags/fgw-*").decode().splitlines():
+        fields = line.split()
+        if len(fields) == 2:
+            refs[fields[0]] = fields[1]
+    failures = 0
+    for video in items:
+        if video["status"]["privacyStatus"] != "public":
+            continue
+        published = release_date(video)
+        if published is None or not now.date()-timedelta(days=7) <= published <= now.date():
+            continue
+        markers = [re.fullmatch(r"fgw-slot-(" + SLOT + r")", t)
+                   for t in video["snippet"].get("tags", [])]
+        matches = [m for m in markers if m]
+        if len(matches) != 1:
+            continue
+        slot, day = matches[0].groups()
+        sha = refs.get("fgw-upload-"+slot)
+        if not sha:
+            note("Public managed upload has no matching upload receipt; comment not guessed.")
+            continue
+        try:
+            # Use the actual upload receipt, not the current replacement mapping.
+            # A historical public video's obsolete QA must never prevent commenting.
+            if "fgw-commented-"+slot not in refs:
+                brief = json.loads(asset(box, sha, day, "release.sealed"))
+                require(brief["day"] == day and brief["title"] == video["snippet"]["title"],
+                        "Public upload metadata does not match its comment manifest")
+                intent = "fgw-comment-"+slot
+                attempted = intent in refs
+                if not attempted:
+                    git("push", "--quiet", "origin", sha+":refs/tags/"+intent)
+                    refs[intent] = sha
+                if not creator_comment(yt, video, brief, attempted):
+                    failures += 1
+                    continue
+                receipt = "fgw-commented-"+slot
+                git("push", "--quiet", "origin", sha+":refs/tags/"+receipt)
+                refs[receipt] = sha
+            if slot == slot_key(day) and ("done",day) not in tags:
+                claim(tags, "done", day, sha)
+        except Exception as exc:
+            msg = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
+            if hasattr(exc, "resp"):
+                msg += " HTTP "+str(exc.resp.status)+" "+",".join(
+                    str(x.get("reason","")) for x in getattr(exc,"error_details",[])
+                    if isinstance(x,dict))
+            note(day+" creator comment needs attention: "+msg)
+            failures += 1
+    return failures
 
 
 def release_date(video):
@@ -315,16 +411,9 @@ def release(yt,box,items,tags,day,sha,now,recertified=None):
             return
     video_id=video["id"]
     link="https://www.youtube.com/watch?v="+video_id
-    if b["made_for_kids"] or status.get("madeForKids"):
-        note(day+" live. Comments unavailable on this episode. "+link)
-    else:
-        cid=same_comment(yt,video_id,b["comment"])
-        if not cid:
-            require(claim(tags,"comment",day,sha),"Prior comment request is unresolved; check moderation before retrying")
-            result=yt.commentThreads().insert(part="snippet",body={"snippet":{"channelId":CHANNEL,"videoId":video_id,"topLevelComment":{"snippet":{"textOriginal":b["comment"]}}}}).execute()
-            cid=result["snippet"]["topLevelComment"]["id"]
-        note(day+" live. Creator comment posted; Pin pending in Studio. "+link+"&lc="+cid)
-    claim(tags,"done",day,sha)
+    # The next inventory-driven sweep posts and confirms the comment using
+    # the exact upload receipt. Do not let obsolete QA block this step.
+    note(day+" live. Creator comment will be checked by the public-comment sweep. "+link)
 
 
 def main():
@@ -348,9 +437,13 @@ def main():
         note("No pending releases in the delivery window.")
     failures=0
     recertified = {}
-    if pending:
-        box=SealedBox(PrivateKey(base64.b64decode(os.environ["FGW_DELIVERY_KEY"],validate=True)))
+    box=SealedBox(PrivateKey(base64.b64decode(os.environ["FGW_DELIVERY_KEY"],validate=True)))
+    # Complete post-publication work before evaluating new upload quality.
+    failures += public_comment_sweep(yt, box, items, tags, now)
+    pending = [day for day in pending if ("done",day) not in tags]
     for day, revisions in holds.items():
+        if ("done",day) in tags:
+            continue
         try:
             if day in pending and REPLACEMENTS[day].get("recheck") and len(records[day]) == 1:
                 try:
