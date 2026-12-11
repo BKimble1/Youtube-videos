@@ -123,7 +123,7 @@ def check_revision_files(folder, reviews):
             )
 
 
-def check_final_editorial(folder, brief, thumbnail):
+def check_final_editorial(folder, brief, thumbnail, movie):
     require_review_file(folder, "qa/final-editorial.md")
     if brief["format"] == "short":
         review = check_editorial(brief)
@@ -141,6 +141,16 @@ def check_final_editorial(folder, brief, thumbnail):
             picture.verify()
         require(digest(comparison) == brief["pacing_review"]["comparison_sha256"],
                 "Pacing comparison evidence changed")
+        duel = brief["pacing_review"]["cut_duel"]
+        alternate = require_review_file(folder, "qa/competing-cut.mp4")
+        require(digest(alternate) == duel["alternate_sha256"],
+                "Competing full cut changed after review")
+        from short_review import scan_motion, picture_samples, materially_different_samples
+        measured = scan_motion(alternate)
+        require(abs(measured["duration"] - duel["alternate_duration"]) <= 0.15,
+                "Competing cut runtime does not match the reviewed full export")
+        require(materially_different_samples(picture_samples(movie), picture_samples(alternate)),
+                "Competing cut is visually too similar; render a genuinely different edit")
         return
     require_review_file(folder, "qa/thumbnail-phone-sheet.jpg")
     files, _ = thumbnail_candidates(folder)
@@ -190,12 +200,30 @@ def main():
         token=secrets.token_hex(20)
         # Seed a new revision from the last editable checkpoint.
         if head is None and day in REPLACEMENTS:
-            previous = revision_key(day, REPLACEMENTS[day]["revision"] - 1)
-            head,state=snapshot("refs/heads/claude/fgw-slot-"+previous)
-            require(state.get("ready") and state.get("has_checkpoint"),"Previous ready checkpoint is unavailable")
-            restore(checkpoint_box(),head,a.folder)
-            original=json.loads((a.folder/"brief.json").read_text(encoding="utf-8"))
-            state.update(ready=False,stage="revision_pending",original_sha256=original["final_sha256"])
+            replacement = REPLACEMENTS[day]
+            if replacement.get("recheck"):
+                # A newly invalidated revision may still be rendering or may
+                # never have started. Resume the newest durable checkpoint,
+                # without waiting for the obsolete revision to become READY.
+                for number in range(replacement["revision"] - 1, 0, -1):
+                    previous = revision_key(day, number)
+                    head,state=snapshot("refs/heads/claude/fgw-slot-"+previous)
+                    if state.get("has_checkpoint"):
+                        break
+                else:
+                    head,state=None,{}
+                if head is not None:
+                    restore(checkpoint_box(),head,a.folder)
+                    prior_brief=a.folder/"brief.json"
+                    original=json.loads(prior_brief.read_text(encoding="utf-8")) if prior_brief.is_file() else {}
+                    state.update(ready=False,stage="revision_pending",original_sha256=original.get("final_sha256"))
+            else:
+                previous = revision_key(day, replacement["revision"] - 1)
+                head,state=snapshot("refs/heads/claude/fgw-slot-"+previous)
+                require(state.get("ready") and state.get("has_checkpoint"),"Previous ready checkpoint is unavailable")
+                restore(checkpoint_box(),head,a.folder)
+                original=json.loads((a.folder/"brief.json").read_text(encoding="utf-8"))
+                state.update(ready=False,stage="revision_pending",original_sha256=original["final_sha256"])
         elif state.get("has_checkpoint"):
             restore(checkpoint_box(),head,a.folder)
         state.update(lease=token,until=now+LEASE)
@@ -224,7 +252,7 @@ def main():
                 "Replacement must differ from the original master")
         require(state.get("stage")=="package" and state.get("has_checkpoint"),"Save the final source and evidence before queueing")
         check_revision_files(a.folder, b["reviews"])
-        check_final_editorial(a.folder, b, a.thumbnail)
+        check_final_editorial(a.folder, b, a.thumbnail, a.movie)
         additions.update(tracked(checkpoint_box(), head, a.folder))
         with tempfile.TemporaryDirectory() as tmp:
             dest=pack(b,a.movie,a.thumbnail,Path(tmp),os.environ["FGW_PUBLIC_KEY"])

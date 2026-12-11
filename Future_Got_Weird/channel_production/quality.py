@@ -9,6 +9,7 @@ from short_review import need, observation, seconds, sha
 VERSION = 2
 SHORT_CHECKS = ("hook", "pacing", "mechanism", "continuity", "captions",
                 "sound", "payoff_loop", "accuracy")
+PACE_AXES = ("instant_hook", "information_density", "art_and_animation", "payoff")
 THUMB_CHECKS = ("mobile_readability", "focal_point", "title_fit", "faithful_to_episode")
 
 
@@ -62,6 +63,46 @@ def check_short_pace(brief, duration=None, first_change=None):
          "Supply the exact Short's timecoded pacing review and comparison")
     need(observation(pace.get("benchmark_notes")) and observation(pace.get("trim_notes")),
          "Record the benchmark comparison and where extra time was removed")
+    # The old schema accepted prose alone. Require a real competing full cut
+    # and separate benchmark-relative decisions before a Short can ship.
+    duel = pace.get("cut_duel")
+    need(isinstance(duel, dict) and duel.get("version") == 1,
+         "Short needs a rendered full-cut duel, not another checklist pass")
+    alternate = duel.get("alternate_sha256")
+    need(sha(alternate) and alternate != brief["final_sha256"],
+         "Render a genuinely different competing full cut")
+    need(duel.get("benchmark") in ("92dBeeGwak8", "178IMgSzAng", "3CGFDMe4rkM"),
+         "Compare with a verified published benchmark")
+    need(seconds(duel.get("alternate_duration")) and duel["alternate_duration"] > 3
+         and observation(duel.get("difference")),
+         "Document the competing cut's actual duration and editorial differences")
+    reviews = []
+    for role in ("editor", "independent"):
+        row = duel.get(role)
+        need(isinstance(row, dict) and row.get("master_sha256") == brief["final_sha256"]
+             and row.get("alternate_sha256") == alternate
+             and row.get("winner") == "master" and row.get("watched_full_speed") is True,
+             "Both reviewers must independently prefer the final cut after full-speed playback")
+        axes = row.get("benchmark_comparison")
+        need(isinstance(axes, dict) and set(axes) == set(PACE_AXES),
+             "Compare all four benchmark axes separately")
+        for axis in PACE_AXES:
+            item = axes[axis]
+            need(isinstance(item, dict) and item.get("verdict") in ("meets", "exceeds")
+                 and seconds(item.get("cut_sec")) and seconds(item.get("reference_sec"))
+                 and observation(item.get("evidence")),
+                 "Final cut falls below benchmark or lacks timecoded evidence: " + axis)
+        need(observation(row.get("weakest_moment")) and observation(row.get("why_winner"))
+             and seconds(row.get("weakest_sec")), "Name the weakest moment and justify the winner")
+        reviews.append(row)
+    need(reviews[0]["why_winner"].strip().casefold() != reviews[1]["why_winner"].strip().casefold()
+         and reviews[0]["weakest_moment"].strip().casefold() != reviews[1]["weakest_moment"].strip().casefold(),
+         "Independent reviewers must provide their own observations, not copied approvals")
+    if duration is not None:
+        for row in reviews:
+            need(row["weakest_sec"] < duration
+                 and all(v["cut_sec"] < duration for v in row["benchmark_comparison"].values()),
+                 "Duel evidence must refer to the exact final runtime")
     opening = pace.get("opening_action_sec")
     need(seconds(opening) and opening <= 0.25 and observation(pace.get("opening_action")),
          "The subject must already be acting in the first quarter second")
