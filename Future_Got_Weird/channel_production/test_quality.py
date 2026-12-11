@@ -12,6 +12,7 @@ from package import CHANNEL, CHECKS, check_brief, digest
 from publish import recertified_upload, release
 from quality import PACE_AXES, SHORT_CHECKS, THUMB_CHECKS, check_short_pace, check_timeline, make_thumbnail_sheet
 from release_plan import EAST, production_plan
+from short_review import PIXELS, materially_different_samples
 
 
 def short_brief():
@@ -117,6 +118,13 @@ class QualityTests(unittest.TestCase):
         del brief["pacing_review"]
         with self.assertRaisesRegex(ValueError, "pacing review"):
             check_brief(brief, require_quality=True)
+
+    def test_competing_cut_cannot_be_a_reencode_or_trivial_picture_change(self):
+        original = bytes([64]) * (PIXELS * 20)
+        self.assertFalse(materially_different_samples(original, original))
+        self.assertFalse(materially_different_samples(original, bytes([66]) * len(original)))
+        changed = bytes([128]) * (PIXELS * 4) + original[PIXELS * 4:]
+        self.assertTrue(materially_different_samples(original, changed))
 
     def test_duel_rejects_missing_playback_losing_vote_and_weak_art(self):
         brief = short_brief()
