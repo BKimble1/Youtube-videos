@@ -198,12 +198,30 @@ def main():
         token=secrets.token_hex(20)
         # Seed a new revision from the last editable checkpoint.
         if head is None and day in REPLACEMENTS:
-            previous = revision_key(day, REPLACEMENTS[day]["revision"] - 1)
-            head,state=snapshot("refs/heads/claude/fgw-slot-"+previous)
-            require(state.get("ready") and state.get("has_checkpoint"),"Previous ready checkpoint is unavailable")
-            restore(checkpoint_box(),head,a.folder)
-            original=json.loads((a.folder/"brief.json").read_text(encoding="utf-8"))
-            state.update(ready=False,stage="revision_pending",original_sha256=original["final_sha256"])
+            replacement = REPLACEMENTS[day]
+            if replacement.get("recheck"):
+                # A newly invalidated revision may still be rendering or may
+                # never have started. Resume the newest durable checkpoint,
+                # without waiting for the obsolete revision to become READY.
+                for number in range(replacement["revision"] - 1, 0, -1):
+                    previous = revision_key(day, number)
+                    head,state=snapshot("refs/heads/claude/fgw-slot-"+previous)
+                    if state.get("has_checkpoint"):
+                        break
+                else:
+                    head,state=None,{}
+                if head is not None:
+                    restore(checkpoint_box(),head,a.folder)
+                    prior_brief=a.folder/"brief.json"
+                    original=json.loads(prior_brief.read_text(encoding="utf-8")) if prior_brief.is_file() else {}
+                    state.update(ready=False,stage="revision_pending",original_sha256=original.get("final_sha256"))
+            else:
+                previous = revision_key(day, replacement["revision"] - 1)
+                head,state=snapshot("refs/heads/claude/fgw-slot-"+previous)
+                require(state.get("ready") and state.get("has_checkpoint"),"Previous ready checkpoint is unavailable")
+                restore(checkpoint_box(),head,a.folder)
+                original=json.loads((a.folder/"brief.json").read_text(encoding="utf-8"))
+                state.update(ready=False,stage="revision_pending",original_sha256=original["final_sha256"])
         elif state.get("has_checkpoint"):
             restore(checkpoint_box(),head,a.folder)
         state.update(lease=token,until=now+LEASE)
