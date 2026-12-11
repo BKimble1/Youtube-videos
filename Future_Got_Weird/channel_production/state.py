@@ -141,6 +141,14 @@ def check_final_editorial(folder, brief, thumbnail):
             picture.verify()
         require(digest(comparison) == brief["pacing_review"]["comparison_sha256"],
                 "Pacing comparison evidence changed")
+        duel = brief["pacing_review"]["cut_duel"]
+        alternate = require_review_file(folder, "qa/competing-cut.mp4")
+        require(digest(alternate) == duel["alternate_sha256"],
+                "Competing full cut changed after review")
+        from short_review import scan_motion
+        measured = scan_motion(alternate)
+        require(abs(measured["duration"] - duel["alternate_duration"]) <= 0.15,
+                "Competing cut runtime does not match the reviewed full export")
         return
     require_review_file(folder, "qa/thumbnail-phone-sheet.jpg")
     files, _ = thumbnail_candidates(folder)
