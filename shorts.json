@@ -1,0 +1,21 @@
+{
+  "source": "YouTube Data API",
+  "observations": [
+    {
+      "id": "92dBeeGwak8",
+      "window_hours": 48,
+      "observed_at": "2026-12-10T05:41:42.274749+00:00",
+      "published_at": "2026-12-07T19:20:48Z",
+      "views": 42797,
+      "likes": 434
+    },
+    {
+      "id": "HgZLoSuEZ7k",
+      "window_hours": 48,
+      "observed_at": "2026-12-11T00:33:58.839594+00:00",
+      "published_at": "2026-12-08T23:00:34Z",
+      "views": 3726,
+      "likes": 24
+    }
+  ]
+}
