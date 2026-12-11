@@ -10,7 +10,7 @@ from PIL import Image
 
 from package import CHANNEL, CHECKS, check_brief, digest
 from publish import recertified_upload, release
-from quality import SHORT_CHECKS, THUMB_CHECKS, check_short_pace, check_timeline, make_thumbnail_sheet
+from quality import PACE_AXES, SHORT_CHECKS, THUMB_CHECKS, check_short_pace, check_timeline, make_thumbnail_sheet
 from release_plan import EAST, production_plan
 
 
@@ -31,6 +31,19 @@ def short_brief():
         "final_sha256": master, "reviews": reviews,
         "pacing_review": {
             "master_sha256": master, "comparison_sha256": "e" * 64,
+            "cut_duel": {
+                "version": 1, "alternate_sha256": "a" * 64, "alternate_duration": 4.5,
+                "benchmark": "178IMgSzAng", "difference": "Alternate spends longer on the platform.",
+                **{role: {
+                    "master_sha256": master, "alternate_sha256": "a" * 64,
+                    "winner": "master", "watched_full_speed": True,
+                    "weakest_sec": 1.2, "weakest_moment": f"{role}: brief wide shot before contact",
+                    "why_winner": f"{role}: direct release and visible push-off",
+                    "benchmark_comparison": {axis: {"verdict": "meets", "cut_sec": 0.8,
+                        "reference_sec": 0.8, "evidence": "Visible latch movement and contact"}
+                        for axis in PACE_AXES}
+                } for role in ("editor", "independent")},
+            },
             "benchmark_notes": "The spring action reads as quickly as the gut robot's moving collar.",
             "trim_notes": "Cut the held wide and end on the landing.",
             "opening_action_sec": 0.2, "opening_action": "The latched spring is moving.",
@@ -103,6 +116,21 @@ class QualityTests(unittest.TestCase):
         brief = short_brief()
         del brief["pacing_review"]
         with self.assertRaisesRegex(ValueError, "pacing review"):
+            check_brief(brief, require_quality=True)
+
+    def test_duel_rejects_missing_playback_losing_vote_and_weak_art(self):
+        brief = short_brief()
+        duel = brief["pacing_review"]["cut_duel"]
+        duel["independent"]["watched_full_speed"] = False
+        with self.assertRaisesRegex(ValueError, "full-speed playback"):
+            check_brief(brief, require_quality=True)
+        duel["independent"]["watched_full_speed"] = True
+        duel["independent"]["winner"] = "alternate"
+        with self.assertRaisesRegex(ValueError, "independently prefer"):
+            check_brief(brief, require_quality=True)
+        duel["independent"]["winner"] = "master"
+        duel["independent"]["benchmark_comparison"]["art_and_animation"]["verdict"] = "below"
+        with self.assertRaisesRegex(ValueError, "art_and_animation"):
             check_brief(brief, require_quality=True)
 
     def test_timeline_covers_last_partial_second_and_has_no_gap(self):
