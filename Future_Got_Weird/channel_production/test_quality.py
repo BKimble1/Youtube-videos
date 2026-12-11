@@ -200,8 +200,12 @@ class QualityTests(unittest.TestCase):
         ])
         next_wake = datetime(2026, 12, 11, 17, 30, tzinfo=EAST)
         rows = production_plan(next_wake, lambda _: empty)
-        self.assertEqual(rows[0]["format"], "long")
+        self.assertEqual(rows[0]["release_date"], "2026-12-11")
+        self.assertEqual(rows[0]["format"], "short")
+        cutoff = datetime(2026, 12, 11, 17, 46, tzinfo=EAST)
+        rows = production_plan(cutoff, lambda _: empty)
         self.assertNotIn("2026-12-11", [row["release_date"] for row in rows])
+        self.assertEqual(rows[0]["release_date"], "2026-12-12")
         self.assertNotIn("2026-12-13", [
             row["release_date"] for row in production_plan(
                 now, lambda day: dict(empty, busy=day == "2026-12-13")
