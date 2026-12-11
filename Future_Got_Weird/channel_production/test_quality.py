@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 from PIL import Image
 
 from package import CHANNEL, CHECKS, check_brief, digest
-from publish import recertified_upload, release
+from publish import creator_comment, public_comment_sweep, recertified_upload, release
 from quality import PACE_AXES, SHORT_CHECKS, THUMB_CHECKS, check_short_pace, check_timeline, make_thumbnail_sheet
 from release_plan import EAST, production_plan
 from short_review import PIXELS, materially_different_samples
@@ -220,6 +220,34 @@ class QualityTests(unittest.TestCase):
             self.assertIs(recertified_upload(None, [video], brief["day"], brief, replacement), video)
             brief["final_sha256"] = "b" * 64
             self.assertIsNone(recertified_upload(None, [video], brief["day"], brief, replacement))
+
+    def test_public_comment_recovery_ignores_obsolete_quality_and_uses_actual_upload(self):
+        brief = short_brief()
+        del brief["pacing_review"]
+        sha = "a" * 40
+        video = {"id": "public-video", "status": {"privacyStatus": "public"},
+                 "snippet": {"title": brief["title"], "publishedAt": "2026-12-11T23:00:00Z",
+                             "tags": ["fgw-slot-2026-12-11-r4"]}}
+        refs = ("fgw-upload-2026-12-11-r4 " + sha + "\n").encode()
+        now = datetime(2026, 12, 11, 19, tzinfo=EAST)
+        with patch("publish.git", return_value=refs) as git, \
+             patch("publish.asset", return_value=json.dumps(brief).encode()), \
+             patch("publish.creator_comment", return_value=True) as comment:
+            self.assertEqual(public_comment_sweep(None, None, [video], {}, now), 0)
+            comment.assert_called_once_with(None, video, brief, False)
+            self.assertTrue(any("refs/tags/fgw-commented-2026-12-11-r4" in str(call)
+                                for call in git.call_args_list))
+
+    def test_comment_retry_reconciles_visible_and_held_comments(self):
+        yt = MagicMock()
+        video = {"id": "public-video", "status": {"privacyStatus": "public"}}
+        brief = short_brief()
+        with patch("publish.same_comment", side_effect=[None, "held"]):
+            self.assertFalse(creator_comment(yt, video, brief, attempted=True))
+        yt.commentThreads.assert_not_called()
+        with patch("publish.same_comment", side_effect=["visible", "visible"]):
+            self.assertTrue(creator_comment(yt, video, brief, attempted=True))
+        yt.commentThreads.assert_not_called()
 
     def test_late_episode_cannot_upload_or_go_public(self):
         brief = short_brief()
