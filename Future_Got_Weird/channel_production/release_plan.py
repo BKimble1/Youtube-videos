@@ -8,7 +8,7 @@ from revisions import REPLACEMENTS, production_day, slot_key
 
 EAST = ZoneInfo("America/Indiana/Indianapolis")
 RELEASE_TIME = time(18)
-PREP_BUFFER = timedelta(hours=1)
+PREP_BUFFER = timedelta(minutes=15)  # Keep same-day repair eligible until 5:45 p.m.
 DAYS_AHEAD = 3
 
 
@@ -24,7 +24,7 @@ def production_plan(now, read_slot):
         if state["ready"] or state["busy"]:
             continue
         fmt = format_for(date.fromisoformat(slot))
-        priority = 0 if offset == 0 else 1 if fmt == "long" and offset <= 2 else 2
+        priority = 0 if offset == 0 else 1 if offset == 1 else 2 if fmt == "long" and offset <= 2 else 3
         rows.append((priority, {
             "release_date": day.isoformat(),
             "production_date": slot,
