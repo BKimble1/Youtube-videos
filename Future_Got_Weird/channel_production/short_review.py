@@ -69,6 +69,37 @@ def scan_motion(movie):
     return {"duration": frame_count / FPS, "first_change": first_change, "quiet": quiet}
 
 
+def picture_samples(movie):
+    """Low-resolution central-picture frames; exclude the caption/edge area."""
+    frames = subprocess.check_output([
+        shutil.which("ffmpeg") or get_ffmpeg_exe(), "-v", "error", "-xerror",
+        "-i", str(movie), "-an", "-sn",
+        "-vf", "fps=5,scale=144:256:flags=area,crop=128:176:8:56,format=gray",
+        "-c:v", "rawvideo", "-threads:v", "1", "-f", "rawvideo", "-",
+    ])
+    need(len(frames) >= 5 * PIXELS and len(frames) % PIXELS == 0,
+         "Cannot compare decoded competing edits")
+    return frames
+
+
+def materially_different_samples(first, second):
+    """Screen out re-encodes and trivial changes; not a semantic quality score."""
+    count_a, count_b = len(first) // PIXELS, len(second) // PIXELS
+    count = min(count_a, count_b)
+    need(count > 0, "Missing decoded comparison frames")
+    if abs(count_a - count_b) >= 5:
+        return True  # At least a second of changed runtime; still needs editorial comparison.
+    changed = 0
+    for i in range(count):
+        offset = i * PIXELS
+        a = Image.frombytes("L", SIZE, first[offset:offset + PIXELS])
+        b = Image.frombytes("L", SIZE, second[offset:offset + PIXELS])
+        histogram = ImageChops.difference(a, b).histogram()
+        if sum(histogram[24:]) >= PIXELS * 0.08:
+            changed += 1
+    return changed >= max(2, math.ceil(count * 0.15))
+
+
 def check_editorial(brief):
     review = brief.get("short_review")
     need(isinstance(review, dict) and review.get("version") == 1,
