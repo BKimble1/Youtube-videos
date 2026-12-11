@@ -123,7 +123,7 @@ def check_revision_files(folder, reviews):
             )
 
 
-def check_final_editorial(folder, brief, thumbnail):
+def check_final_editorial(folder, brief, thumbnail, movie):
     require_review_file(folder, "qa/final-editorial.md")
     if brief["format"] == "short":
         review = check_editorial(brief)
@@ -145,10 +145,12 @@ def check_final_editorial(folder, brief, thumbnail):
         alternate = require_review_file(folder, "qa/competing-cut.mp4")
         require(digest(alternate) == duel["alternate_sha256"],
                 "Competing full cut changed after review")
-        from short_review import scan_motion
+        from short_review import scan_motion, picture_samples, materially_different_samples
         measured = scan_motion(alternate)
         require(abs(measured["duration"] - duel["alternate_duration"]) <= 0.15,
                 "Competing cut runtime does not match the reviewed full export")
+        require(materially_different_samples(picture_samples(movie), picture_samples(alternate)),
+                "Competing cut is visually too similar; render a genuinely different edit")
         return
     require_review_file(folder, "qa/thumbnail-phone-sheet.jpg")
     files, _ = thumbnail_candidates(folder)
@@ -250,7 +252,7 @@ def main():
                 "Replacement must differ from the original master")
         require(state.get("stage")=="package" and state.get("has_checkpoint"),"Save the final source and evidence before queueing")
         check_revision_files(a.folder, b["reviews"])
-        check_final_editorial(a.folder, b, a.thumbnail)
+        check_final_editorial(a.folder, b, a.thumbnail, a.movie)
         additions.update(tracked(checkpoint_box(), head, a.folder))
         with tempfile.TemporaryDirectory() as tmp:
             dest=pack(b,a.movie,a.thumbnail,Path(tmp),os.environ["FGW_PUBLIC_KEY"])
