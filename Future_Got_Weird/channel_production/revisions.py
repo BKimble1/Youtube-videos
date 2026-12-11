@@ -18,14 +18,14 @@ REPLACEMENTS = {
         "brief": "REVIEW_SHARPSHOOTER.md",
     },
     "2026-12-11": {
-        "revision": 4,
-        "hold_revisions": [3, 2],
+        "revision": 5,
+        "hold_revisions": [4, 3, 2],
         "brief": "SHORT_RECHECK.md",
         "recheck": True,
     },
     "2026-12-12": {
-        "revision": 3,
-        "hold_revisions": [2, 1],
+        "revision": 4,
+        "hold_revisions": [3, 2, 1],
         "brief": "SHORT_RECHECK.md",
         "recheck": True,
     },
