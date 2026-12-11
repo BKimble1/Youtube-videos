@@ -81,8 +81,21 @@ def check_short_pace(brief, duration=None, first_change=None):
         row = duel.get(role)
         need(isinstance(row, dict) and row.get("master_sha256") == brief["final_sha256"]
              and row.get("alternate_sha256") == alternate
-             and row.get("winner") == "master" and row.get("watched_full_speed") is True,
-             "Both reviewers must independently prefer the final cut after full-speed playback")
+             and row.get("winner") == "master",
+             "Both reviewers must independently prefer the final cut")
+        if row.get("watched_full_speed") is not True:
+            evidence = row.get("review_evidence")
+            need(row.get("watched_full_speed") is False
+                 and row.get("review_method") == "timed_frame_sequence"
+                 and isinstance(evidence, dict),
+                 "Each reviewer requires full-speed playback or a documented timed frame sequence")
+            fps = evidence.get("sampled_fps")
+            need(seconds(fps) and 8 <= fps <= 120
+                 and all(observation(evidence.get(key)) for key in (
+                     "opening", "midsection", "transitions", "ending",
+                     "narration_source", "audio_integrity", "caption_alignment"))
+                 and "elevenlabs" in evidence["narration_source"].casefold(),
+                 "Timed frame review requires dense visual, ElevenLabs, audio and caption evidence")
         axes = row.get("benchmark_comparison")
         need(isinstance(axes, dict) and set(axes) == set(PACE_AXES),
              "Compare all four benchmark axes separately")

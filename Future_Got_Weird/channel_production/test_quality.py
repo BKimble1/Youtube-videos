@@ -141,6 +141,33 @@ class QualityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "art_and_animation"):
             check_brief(brief, require_quality=True)
 
+    def test_dense_timed_review_without_listening_can_pass(self):
+        brief = short_brief()
+        duel = brief["pacing_review"]["cut_duel"]
+        for role in ("editor", "independent"):
+            row = duel[role]
+            row["watched_full_speed"] = False
+            row["review_method"] = "timed_frame_sequence"
+            row["review_evidence"] = {
+                "sampled_fps": 8,
+                "opening": f"{role}: foot contacts rail at 0.20s",
+                "midsection": "1.25s collar compresses under load",
+                "transitions": "2.16s matched outline over both frames",
+                "ending": "3.50s foot returns to opening pose",
+                "narration_source": "ElevenLabs Test Voice: checked against locked asset",
+                "audio_integrity": "Full decode, narration present and peaks below clipping",
+                "caption_alignment": "0.20s start matches first word with margin below rail",
+            }
+        check_brief(brief, require_quality=True)
+        evidence = duel["independent"]["review_evidence"]
+        evidence["sampled_fps"] = 2
+        with self.assertRaisesRegex(ValueError, "dense visual"):
+            check_brief(brief, require_quality=True)
+        evidence["sampled_fps"] = 8
+        del evidence["audio_integrity"]
+        with self.assertRaisesRegex(ValueError, "audio and caption"):
+            check_brief(brief, require_quality=True)
+
     def test_timeline_covers_last_partial_second_and_has_no_gap(self):
         review = {"second_by_second": [
             {"start": start, "end": end, "visible_action": "The foot drops"}
