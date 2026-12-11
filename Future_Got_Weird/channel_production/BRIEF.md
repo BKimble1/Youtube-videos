@@ -93,6 +93,12 @@ Add a top-level `pacing_review` object for every Short. Review the exported time
 
 Both final reviewers verify the pace and document their findings in their own reviews. Watch the shortest, most direct version that preserves comprehension. Caption changes, looks at the same detail, unnecessary overlays and motion for its own sake earn no entries. Keep this report alongside the second-by-second action record.
 
+## Mandatory competitive Short edit review (December 10 incident)
+
+Inside pacing_review add cut_duel with version: 1, alternate_sha256 (SHA-256 of qa/competing-cut.mp4), alternate_duration (actual seconds), benchmark (one of the published IDs above), and difference (specific timing, staging and visual information differences). This is a full competing cut, not a hook test, different encode, or superficial speed-up. Render both candidates before choosing. Save the losing full export as qa/competing-cut.mp4; final.mp4 is the winner.
+
+Add editor and independent objects to cut_duel. Each contains master_sha256, alternate_sha256, winner ("master"), watched_full_speed (true only after actual playback), weakest_sec, weakest_moment, why_winner, and benchmark_comparison. benchmark_comparison has instant_hook, information_density, art_and_animation, and payoff, each with verdict ("meets" or "exceeds" only if earned), cut_sec, reference_sec, and evidence describing concrete visible differences. The independent reviewer sees the two cuts in randomized order and the actual reference before receiving the editor's verdict. Remap the winner to master only after voting. If either reviewer prefers the alternate, cannot play the full videos, sees a pacing or art regression, or cannot substantiate a comparison, revise or hold. Do not fill these fields speculatively. The state checker verifies the actual competing file hash and measured duration. The publisher rejects incomplete or losing reports.
+
 ## Long-form thumbnail review
 
 Add `thumbnail_review` to the release manifest and generate `qa/thumbnail-phone-sheet.jpg` with `python quality.py WORKDIR`. Its fields are:
