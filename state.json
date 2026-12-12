@@ -1,1 +1,1 @@
-{"lease": "b1c7d607e930ff19313c89ad30271c926adb9c61", "until": 1797044566, "editorial": true, "stage": "package", "has_checkpoint": true, "ready": false, "original_sha256": "a31188fedb2e1c972edb7fca3e5f04a3dd61dcc15c1f2c019e9658e50d890656"}
+{"lease": "b1c7d607e930ff19313c89ad30271c926adb9c61", "until": 0, "editorial": true, "stage": "ready", "has_checkpoint": true, "ready": true, "original_sha256": "a31188fedb2e1c972edb7fca3e5f04a3dd61dcc15c1f2c019e9658e50d890656"}
