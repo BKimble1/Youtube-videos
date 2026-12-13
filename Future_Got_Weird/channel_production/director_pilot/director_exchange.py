@@ -137,8 +137,16 @@ def unseal(src, dest, private, kind, version, parent):
             for i, digest in enumerate(parts):
                 p = src / f"{i:02d}.sealed"
                 length = min(BLOCK, size - BLOCK*i)
-                require(p.stat().st_size == length + 48, "Incorrect ciphertext length")
-                data = p.read_bytes()
+                if p.is_file():
+                    require(p.stat().st_size == length + 48, "Incorrect ciphertext length")
+                    data = p.read_bytes()
+                else:
+                    # Small feedback chunks may use the connector's UTF-8 file route.
+                    require(kind == "feedback", "Missing render chunk")
+                    encoded = p.with_suffix(".sealed.b64")
+                    require(encoded.stat().st_size <= 4*((length + 50)//3) + 1, "Oversized encoded chunk")
+                    data = base64.b64decode(encoded.read_bytes().strip(), validate=True)
+                    require(len(data) == length + 48, "Incorrect decoded ciphertext length")
                 require(sha(data) == digest, "Chunk integrity mismatch")
                 out.write(sk.decrypt(data))
         require(tmp.stat().st_size == size and file_digest(tmp) == m["file_sha256"], "File hash mismatch")
