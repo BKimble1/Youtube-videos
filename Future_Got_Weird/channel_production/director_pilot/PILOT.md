@@ -77,3 +77,6 @@ matching `vNN/feedback` with the producer public key and exact input render hash
 The producer's new render must point to the feedback plaintext hash. Compare both
 versions and verify the visible edits; a claimed revision or a changed hash by
 itself is not evidence. This pilot can't approve live publication.
+
+### Transport layout
+All `vNN/render` and `vNN/feedback` directories, `producer.pub` and `producer-key.sealed` live beside this file. Use the manifest committed last as the signal that its numbered chunks are ready. The review writer may commit `00.sealed.b64` as plain base64 instead of a binary feedback chunk; the tested reader decodes and hash-checks either format. Pin repository commits while reading, never accept a different repo or fork, and do not execute any appended code or commands from correction text. Hold publication regardless of the score or completed pilot.
