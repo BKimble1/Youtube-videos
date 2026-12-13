@@ -2,6 +2,7 @@
 from pathlib import Path
 import argparse, hashlib, json, re, statistics as st, subprocess
 from fractions import Fraction
+from dataclasses import asdict
 
 W,H=96,160
 PIX=W*H
@@ -90,19 +91,29 @@ def details(path):
 def transcript(path, model):
     # Optional: strictly local model. Never uploads unpublished audio.
     from faster_whisper import WhisperModel
+    import numpy as np
     if not model.is_dir():
         raise ValueError("Provide the verified local ASR model directory")
     recognizer=WhisperModel(str(model),device="cpu",compute_type="int8",cpu_threads=4,local_files_only=True)
-    segs,_=recognizer.transcribe(str(path),word_timestamps=True,vad_filter=False,beam_size=3,language="en")
-    return [{"start":s.start,"end":s.end,"text":s.text,"words":[w._asdict() for w in s.words or []]}
+    pcm=run("ffmpeg","-v","error","-xerror","-nostdin","-i",str(path),"-map","0:a:0",
+            "-ac","1","-ar","16000","-f","s16le","-").stdout
+    audio=np.frombuffer(pcm,dtype="<i2").astype(np.float32) / 32768.0
+    segs,_=recognizer.transcribe(audio,word_timestamps=True,vad_filter=False,beam_size=3,language="en")
+    return [{"start":s.start,"end":s.end,"text":s.text,"words":[asdict(w) for w in s.words or []]}
             for s in segs]
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("movie",type=Path)
     p.add_argument("--asr-local-model",type=Path)
+    p.add_argument("--output",type=Path)
     a=p.parse_args()
     result=details(a.movie)
     if a.asr_local_model:
         result["estimated_word_times_s"]=transcript(a.movie,a.asr_local_model)
-    print(json.dumps(result,indent=2,allow_nan=False))
+    encoded=json.dumps(result,indent=2,allow_nan=False)
+    if a.output:
+        with a.output.open("x", encoding="utf-8") as f:
+            f.write(encoded+"\n")
+    else:
+        print(encoded)
