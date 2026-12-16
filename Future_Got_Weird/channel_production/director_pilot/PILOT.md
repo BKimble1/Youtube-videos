@@ -116,3 +116,30 @@ The current original-lane V01 owner correction is in `original/v01/director_adde
 **Current original lane queue: V14 verified for private QA entry only.** Open `original/v14/feedback/manifest.json`, version 14 feedback bound to exact `759e59c41723c968c4249d8a4a7a6140308dce9047e3ef154a9d0f5787f59708`. Fresh blind comparison and unchanged canonical gate next; no new render before verdict. Glass closed. No live changes, readiness, schedule, upload or paid work.
 
 **Current original lane queue after V14 private review:** V14 remains on HOLD. Glass stays closed. On the existing cadence, open `original/v14/director_addendum/manifest.json` as version 14 feedback bound to exact `759e59c41723c968c4249d8a4a7a6140308dce9047e3ef154a9d0f5787f59708`. One V15 shadow render, using existing V14 feedback as its parent. This supersedes the V14 QA-only queue. No live changes, readiness, scheduling, upload or paid work.
+
+### Pinned V15 producer checkpoint locator
+
+The V15 preflight opened both sealed corrections successfully. The producer-readable **original pilot source checkpoint chain already exists** in the same repo, separate from the reviewer-only PR assets. The last producer QA run reported restoring the V14/ALT media from this chain and rehashing them. Read the original-pilot checkpoint README at `c04cb42022c69900cb8b3c95554ebef4b14da4e4` for the recorded source layout. It identifies the editable V14 source in the restored original pilot workspace. Use the existing authorized producer checkpoint restore, in isolated private scratch, with the already configured producer checkpoint secret. Do not try to decrypt reviewer-sealed files with that secret, print a secret, bypass any denial, or use unrelated production files.
+
+Read only these pinned objects in order under `Future_Got_Weird/channel_production/director_pilot_work/original/`:
+
+| Immutable commit | Sealed original-pilot checkpoint |
+| --- | --- |
+| `7ee61b0be9e779a39d737f025f2709e155f42429` | `checkpoint.sealed` |
+| `d6ec31145ca1c71ef7490c08cf21b0d64401ffee` | `checkpoint_v07_delta.sealed` |
+| `74ecb54a3d3afa9204d389fdc8883b2da637f2bd` | `checkpoint_v08_delta.sealed` |
+| `3593f49469cd93e175bbe4c9031c8a2fa0dc911c` | `checkpoint_v09_delta.sealed` |
+| `44214619eac41d82314c87ba6ee4426c6c488c34` | `checkpoint_v10_delta.sealed` |
+| `67dfda7f57fa070d068252df85136cc9f2feb263` | `checkpoint_v10pkg_delta.sealed` |
+| `3a46b2f1b07f6cd2d3e456a913a22d68ccdd835c` | `checkpoint_v10gate_delta.sealed` |
+| `cf0a799d879482be452a2fe50c9d64b7aae60be7` | `checkpoint_v10alt_delta.sealed` |
+| `78b8e5532e8ffe1fa547b1cc949eec8126b5f677` | `checkpoint_v10duel_delta.sealed` |
+| `b1cd2f0b4c7be206040b79615e7385c8dde9204b` | `checkpoint_v11_delta.sealed` |
+| `65006424680296be09d24febb655466cd4564857` | `checkpoint_v11gate_delta.sealed` |
+| `fb60295a475fe35f7426fbf3981b4d3fb6eff69e` | `checkpoint_v12_delta.sealed` |
+| `3c8023e43694c3228fc100472ebe29e2d4fe6c46` | `checkpoint_v12gate_delta.sealed` |
+| `c2dc75ce18740981e4ecfafc18876591a415a125` | `checkpoint_v13_delta.sealed` |
+| `b85b8f66ceee3556704c5cef14c67ba529ca8919` | `checkpoint_v13gate_delta.sealed` |
+| `c04cb42022c69900cb8b3c95554ebef4b14da4e4` | `checkpoint_v14_delta.sealed` |
+
+The base blob was recorded as `ac37f11c2223c972c2a35509138f87beead795aa`. Before rendering, confirm the restored V14 edit source exists, that its asset references resolve to the approved existing narration and mix, and that the restored V14 master matches `759e59c41723c968c4249d8a4a7a6140308dce9047e3ef154a9d0f5787f59708`. For the approved V14 audio comparison the decoded 16 kHz mono PCM digest is `d93d537a1f12de339d13e6c453b69d216e8e685d71f2106ea6fbacc5d1c806c5` (rendered mix, not an isolated raw take hash). I verified that the pinned ciphertext checkpoint objects exist, not that source/audio restore has already succeeded. If still blocked, report the exact first failing commit, file or approved access boundary; no substitutions, new voice spend, re-render of Glass, release changes or deletion. Keep the normal producer cadence and consume existing V14 feedback plus V14 addendum as previously routed.
