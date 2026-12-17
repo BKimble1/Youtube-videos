@@ -1,0 +1,3 @@
+Sealed (FGW_CHECKPOINT_KEY SecretBox, gzip tar) DELTA checkpoint of the original-pilot producer workdir after the V21 blind validation + canonical gate (notes + v21gate records; packet sheets, benchmark copies and duplicate MP4 copies excluded).
+V21 gate report sealed to the pilot branch at codex/fgw-director-shadow-pilot 91e5b0f (original/v21/gate_validation; manifest verified at remote). Verdict HOLD; no V22 without director authorization.
+Restore chain: same as claude/nice-cerf-ramuiu README (base + deltas through y4paky, then ramuiu), then this one (claude/nice-cerf-b55qb1). node_modules excluded: run npm ci in work/source.
