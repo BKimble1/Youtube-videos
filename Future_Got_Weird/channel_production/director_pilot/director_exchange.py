@@ -37,7 +37,7 @@ def file_digest(path):
 
 
 def check_link(kind, version, parent):
-    require(kind in KINDS and type(version) is int and 1 <= version <= 21, "Invalid kind/version")
+    require(kind in KINDS and type(version) is int and 1 <= version <= 22, "Invalid kind/version")
     if kind == "render" and version == 1:
         require(parent == "", "Initial render has no parent correction")
     else:
