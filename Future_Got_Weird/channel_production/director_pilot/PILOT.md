@@ -5,6 +5,9 @@ thumbnails and creator-comment handling stay unchanged. This branch is a test la
 No shadow MP4 is uploaded, scheduled, packaged or substituted for a production export.
 A new stage requires a real reviewed artifact, never a pass count or time of day. Glass and original pilot may run in parallel, but both must pass before live workflow replacement.
 
+## Release-first priority for the existing producer
+The next 6 p.m. Eastern release is the first job on every existing producer wake. This overrides any stale pilot-first wording. Start by checking the actual live queue and YouTube schedule. If the next slot lacks a verified booking, stop shadow work before rendering or judging it: restore the best unused production-approved reserve if one exists; otherwise make a regular release in the existing production lane and use the usual quality, originality, packaging, and publisher handoff. Use every available normal producer window for the regular release until YouTube confirms its exact publish time. Do not wait for the pilot to pass, rerender closed Glass work, or substitute any held pilot cut. After the next release is secured, work on the following days and rebuild the reserve buffer before resuming optional pilot work. This changes priority only, not the publisher, cadence, or quality requirements. No duplicate uploads, new subscriptions, or paid overage.
+
 ## Producer: on each existing wake
 1. Finish urgent live work first. With spare quota, run at most one shadow handoff
    or one targeted revision per wake. Complete at least three consecutive verified revisions of the same Short (v01 baseline, v02, v03 and v04). Keep iterating on surviving defects after v04 when the independent director still calls for revisions and included quota allows. Counts never confer approval. Do not consume extra voice credits, create another routine or
