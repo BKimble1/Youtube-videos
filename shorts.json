@@ -1,0 +1,77 @@
+{
+  "source": "YouTube Data API",
+  "observations": [
+    {
+      "id": "92dBeeGwak8",
+      "window_hours": 48,
+      "observed_at": "2026-12-10T05:41:42.274749+00:00",
+      "published_at": "2026-12-07T19:20:48Z",
+      "views": 42797,
+      "likes": 434
+    },
+    {
+      "id": "HgZLoSuEZ7k",
+      "window_hours": 48,
+      "observed_at": "2026-12-11T00:33:58.839594+00:00",
+      "published_at": "2026-12-08T23:00:34Z",
+      "views": 3726,
+      "likes": 24
+    },
+    {
+      "id": "tbpgi8iAWSI",
+      "window_hours": 48,
+      "observed_at": "2026-12-13T08:11:18.786515+00:00",
+      "published_at": "2026-12-10T23:00:16Z",
+      "views": 1847,
+      "likes": 2
+    },
+    {
+      "id": "cZXm30hKBPw",
+      "window_hours": 48,
+      "observed_at": "2026-12-15T11:23:36.460364+00:00",
+      "published_at": "2026-12-12T23:00:17Z",
+      "views": 1458,
+      "likes": 7
+    },
+    {
+      "id": "92dBeeGwak8",
+      "window_hours": 168,
+      "observed_at": "2026-12-15T11:23:36.460364+00:00",
+      "published_at": "2026-12-07T19:20:48Z",
+      "views": 58682,
+      "likes": 481
+    },
+    {
+      "id": "HgZLoSuEZ7k",
+      "window_hours": 168,
+      "observed_at": "2026-12-16T05:13:32.841764+00:00",
+      "published_at": "2026-12-08T23:00:34Z",
+      "views": 3764,
+      "likes": 25
+    },
+    {
+      "id": "e-kRBoEw9lA",
+      "window_hours": 48,
+      "observed_at": "2026-12-16T23:15:06.985504+00:00",
+      "published_at": "2026-12-14T23:00:38Z",
+      "views": 3292,
+      "likes": 15
+    },
+    {
+      "id": "_ChP0gUuqEw",
+      "window_hours": 48,
+      "observed_at": "2026-12-18T00:33:17.622395+00:00",
+      "published_at": "2026-12-15T23:00:29Z",
+      "views": 1327,
+      "likes": 13
+    },
+    {
+      "id": "tbpgi8iAWSI",
+      "window_hours": 168,
+      "observed_at": "2026-12-18T00:33:17.622395+00:00",
+      "published_at": "2026-12-10T23:00:16Z",
+      "views": 2410,
+      "likes": 6
+    }
+  ]
+}
